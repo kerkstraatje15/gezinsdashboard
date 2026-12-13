@@ -187,7 +187,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 11:35</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 11:45</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -273,7 +273,7 @@ async function api(path,opt={}){
   r=await go(alt);auth.url=alt;try{localStorage.homey=JSON.stringify(auth)}catch(_){}
  }
  if(!r.ok)throw Error('Homey antwoordt met '+r.status);
- return r.json();
+ const tx=await r.text();if(!tx)return {};try{return JSON.parse(tx)}catch(e){return {}}
 }
 async function load(){
  if(!auth.key){demo();$('status').textContent='Voorbeelddata. Koppel je Homey via het tabblad Huis.';return render()}
