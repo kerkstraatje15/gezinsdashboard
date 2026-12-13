@@ -221,7 +221,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .een.wpg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpg .kol>.card{overflow:hidden}.wpg .rimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.wpg .rimg img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}.wpg .rb2{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0}.wpg .rb2 i{flex:1;background:#4aa8ff;border-radius:3px 3px 0 0;min-height:3px}.wpg .rl{display:flex;justify-content:space-between;font-size:11px;opacity:.6}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1190,7 +1190,7 @@ function kamers(){
 function view(){
  if(tab===5)return kids();
  if(tab===0){
-  return `<div class="een"><div class="kol kl">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}${card('Agenda',agenda(),'agl')}</div><div class="kol">${weer().replace('class="card ','class="card fl wr ')}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card vb vbc')}${scenes()}</div></div>`;
+  return `<div class="een"><div class="kol kl">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}${card('Agenda',agenda(),'agl')}</div><div class="kol">${weer().replace('class="card ','class="card wsy wr ')}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card vb vbc')}${scenes()}</div></div>`;
  }
  if(tab===1){hsub=1;tab=4}
  if(tab===6)return menuPagina();
@@ -1243,7 +1243,7 @@ function render(){
  $('main').innerHTML=view();
  syncAft();wrUpdate();
 }
-function syncAft(){const a=document.querySelector('.een .aftel'),c=document.querySelector('.een .airco');if(a&&c){const h=c.getBoundingClientRect().height/(window.visualViewport&&document.documentElement.classList.contains('zm')?(+getComputedStyle(document.documentElement).getPropertyValue('--zs')||1):1);if(h>40){const h0=h;a.style.height=Math.round(h0*.8)+'px';a.style.minHeight='0';const v=document.querySelector('.een .vsm');if(v){v.style.height=Math.round(h0*.8)+'px';v.style.minHeight='0'}}}}
+function syncAft(){try{const w=document.querySelector('.een .wsy'),m=document.querySelector('.een .muziek');if(w&&m){const mc=m.closest('.card')||m;const z=mc.getBoundingClientRect().height/(mc.offsetHeight||1);w.style.height=mc.offsetHeight+'px';w.style.display='flex';w.style.flexDirection='column';w.style.justifyContent='space-evenly'}}catch(e){}const a=document.querySelector('.een .aftel'),c=document.querySelector('.een .airco');if(a&&c){const h=c.getBoundingClientRect().height/(window.visualViewport&&document.documentElement.classList.contains('zm')?(+getComputedStyle(document.documentElement).getPropertyValue('--zs')||1):1);if(h>40){const h0=h;a.style.height=Math.round(h0*.8)+'px';a.style.minHeight='0';const v=document.querySelector('.een .vsm');if(v){v.style.height=Math.round(h0*.8)+'px';v.style.minHeight='0'}}}}
 addEventListener('resize',()=>syncAft());
 function tick(){
  const d=new Date();
