@@ -242,9 +242,15 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .wk3 .wvd{stroke-dasharray:6 8;animation:wvd .9s linear infinite}@keyframes wvd{to{stroke-dashoffset:-14}}
 .wk3 .wvp{animation:wvp 2s ease-in-out infinite alternate;transform-origin:50% 50%;transform-box:fill-box}@keyframes wvp{to{transform:scaleX(1.12)}}
 @media(prefers-reduced-motion:reduce){.wk3 .wvw,.wk3 .wvd,.wk3 .wvp{animation:none}}
+
+#kpop{position:fixed;inset:0;z-index:190;background:#000b;display:none;align-items:center;justify-content:center}#kpop.aan{display:flex}
+#kpop .kpc{background:#1a2236;border:2px solid #ffd54a;border-radius:28px;padding:30px 44px;text-align:center;max-width:460px;box-shadow:0 0 50px #ffd54a55}
+#kpop .kpi{font-size:64px;line-height:1}#kpop h3{margin:8px 0 6px;font-size:26px}#kpop p{margin:0 0 10px;font-size:17px;opacity:.9}#kpop b.kpn{display:block;font-size:30px;color:#ffd54a;margin:4px 0 14px}
+#kpop button{border:0;border-radius:16px;padding:12px 28px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;color:#fff;background:#3b4a6b}
+#kpop .kpb{display:flex;gap:16px;justify-content:center;margin-top:14px}#kpop .ja{background:#2fd27a;color:#05210f}#kpop .nee{background:#ff6b6b;color:#2a0505}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 21:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 21:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -929,6 +935,17 @@ async function klus(i,j){
   if(k.chores.length>=c.klusjes.length&&k.bonus!==dag()){k.bonus=dag();k.p+=3}
   keep();render()}
 }
+
+// ===== beloning kopen: popup =====
+let kpop=null;
+function kpopSluit(){kpop=null;kpopToon()}
+function koopVraag(i,w){const x=WINKEL[w],t=totaal(i);kpop=t<x[2]?{t:'weinig',i,w,nog:x[2]-t,heeft:t}:{t:'vraag',i,w};kpopToon()}
+function kpopJa(){if(!kpop)return;const {i,w}=kpop,x=WINKEL[w],c=KIDS[i];kpopSluit();koop(i,w);toast('✅ '+c.naam+': '+x[1]+' goedgekeurd (-'+x[2]+' ★)',6000)}
+function kpopToon(){let e=document.getElementById('kpop');if(!e){e=document.createElement('div');e.id='kpop';document.body.appendChild(e)}
+ if(!kpop){e.className='';e.innerHTML='';return}
+ const x=WINKEL[kpop.w],c=KIDS[kpop.i];e.className='aan';
+ e.innerHTML=kpop.t==='weinig'?`<div class="kpc"><div class="kpi">😢</div><h3>Te weinig punten</h3><p>${esc(c.naam)} heeft ${kpop.heeft} ★.<br>${x[0]} ${esc(x[1])} kost ${x[2]} ★.</p><b class="kpn">Nog ${kpop.nog} ★ nodig</b><button onclick="kpopSluit()">OK</button></div>`
+ :`<div class="kpc"><div class="kpi">${x[0]}</div><h3>Ouders: akkoord?</h3><p>${esc(c.naam)} wil <b>${esc(x[1])}</b> kopen voor ${x[2]} ★.</p><div class="kpb"><button class="nee" onclick="kpopSluit()">Nee</button><button class="ja" onclick="kpopJa()">Ja</button></div></div>`}
 function koop(i,w){if(totaal(i)>=WINKEL[w][2]){ks.k[i].p-=WINKEL[w][2];kies=-1;keep();render()}}
 const tegel=(ic,t,klaar,oc,kl)=>`<button class="tg ${klaar?'klaar':''}" ${klaar&&!kl?'disabled':''} onclick="${oc}"><span class="ti">${ic}</span><span class="tt">${t}</span>${klaar?'<i class="ok">✓</i>':''}</button>`;
 function kidKop(i){
@@ -959,7 +976,7 @@ function kidBanner(i,vul){
 function winkel(){
  const w=kies>=0?WINKEL[kies]:null;
  return `<div class="card sec winkel"><div class="sk"><h2>🎁 Beloningswinkel</h2></div><div class="tgs">${WINKEL.map((x,n)=>`<button class="tg ${kies===n?'sel':''}" onclick="kies=${kies===n?-1:n};render()"><span class="ti">${x[0]}</span><span class="tt">${x[1]}</span><span class="pr">${x[2]} ★</span></button>`).join('')}</div>
- ${w?`<div class="wie"><span>${w[0]} ${w[1]} · ${w[2]} ★ voor</span>${KIDS.map((c,i)=>`<button ${ks.k[i].p<w[2]?'disabled':''} style="--k:${c.kleur}" onclick="koop(${i},${kies})"><img src="${c.foto}" alt="">${esc(c.naam)}</button>`).join('')}</div>`:''}</div>`;
+ ${w?`<div class="wie"><span>${w[0]} ${w[1]} · ${w[2]} ★ voor</span>${KIDS.map((c,i)=>`<button style="--k:${c.kleur}" onclick="koopVraag(${i},${kies})"><img src="${c.foto}" alt="">${esc(c.naam)}</button>`).join('')}</div>`:''}</div>`;
 }
 let zwLive=null,zwMsg='';
 async function zwemLaad(){
