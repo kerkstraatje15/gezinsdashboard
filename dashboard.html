@@ -274,12 +274,16 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .plg .plk text{fill:#fff;font-size:27px;font-weight:700;text-anchor:middle;pointer-events:none}.plg .plk text.sub{font-size:22px;font-weight:500;opacity:.8}
 .plg .pw{fill:none;stroke:#cfd8ff;stroke-width:5;stroke-linejoin:round}.plg .pg{stroke:#5ad1ff;stroke-width:9;fill:none;stroke-linecap:round}.plg .ps{stroke:#cfd8ff88;stroke-width:3;fill:none}
 .plg .pn{fill:#fff8;font-size:22px;letter-spacing:2px}
+.plg .p3b{fill:#161d3a;stroke:#cfd8ff44;stroke-width:2;stroke-linejoin:round}.plg .p3b.top{fill:#1b2444}.plg .p3t{fill:#44538a;stroke:#ffffff30;stroke-width:1.5;stroke-linejoin:round;transition:fill .25s}.plg .p3s{fill:#2a3664;stroke:#ffffff18;stroke-linejoin:round}.plg .p3e{fill:#1d2750;stroke:#ffffff18;stroke-linejoin:round}
+.plg .p3.on .p3t{fill:#85692a}.plg .p3.on .p3s{fill:#5f4a20}.plg .p3.on .p3e{fill:#473a19}.plg .p3.leeg .p3t{fill:#2c3552}.plg .p3.sel .p3t{stroke:#8ab4ff;stroke-width:4}.plg .p3 text{paint-order:stroke;stroke:#0008;stroke-width:4px;stroke-linejoin:round}
+.plg .plmo{display:flex;gap:6px;margin:0 0 8px}.plg .plmo button{border:1px solid #ffffff22;background:#ffffff10;color:#fff;border-radius:10px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.plg .plmo button.a{background:#8ab4ff44;border-color:#8ab4ff}
+
 .plg .pt{font-size:15px;font-weight:800;margin-bottom:6px}.plg .pd{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.plg .pd span{background:#ffffff14;border-radius:10px;padding:4px 9px;font-size:13px}
 .plg .pl{display:flex;flex-direction:column;gap:5px}.plg .pl button,.plg .pb{border:1px solid #ffffff22;background:#ffffff10;color:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;text-align:left;cursor:pointer}.plg .pl button.on{background:#ffc94d33;border-color:#ffc94d88}
 .plg select{width:100%;background:#1a2236;color:#fff;border:1px solid #ffffff2a;border-radius:10px;padding:7px;font:inherit;font-size:13px;margin-top:4px}.plg .pm{opacity:.65;font-size:12px;margin-top:8px;line-height:1.4}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 23:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 23:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1363,8 +1367,24 @@ function plKoppel(id,z){const k=plKamer(id),cur=plZones(k),i=cur.indexOf(z);if(i
 function plKies(id){plSel=plSel===id?'':id;render()}
 function plOff(id){plZones(plKamer(id)).forEach(zoneOff)}
 function plDim(id,v){plZones(plKamer(id)).forEach(z=>zoneDim(z,v))}
+let plMode='3d';try{plMode=localStorage.plmode||'3d'}catch(e){}
+function plModus(m){plMode=m;try{localStorage.plmode=m}catch(e){}render()}
+function pl3(f){
+ const P=(x,y,z)=>[(x-y)*.866,(x+y)*.5-z],H=60,D=18,pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;f.k.forEach(k=>{x0=Math.min(x0,k[1]);y0=Math.min(y0,k[2]);x1=Math.max(x1,k[1]+k[3]);y1=Math.max(y1,k[2]+k[4])});
+ x0-=22;y0-=22;x1+=22;y1+=22;
+ const B=[P(x0,y0,0),P(x1,y0,0),P(x1,y1,0),P(x0,y1,0),P(x0,y1,-D),P(x1,y1,-D),P(x1,y0,-D),P(x0,y0,H+60),P(x1,y0,H+60)];
+ const mx=Math.min(...B.map(p=>p[0]))-20,Mx=Math.max(...B.map(p=>p[0]))+20,my=Math.min(...B.map(p=>p[1]))-20,My=Math.max(...B.map(p=>p[1]))+20;
+ const ks=f.k.slice().sort((a,b)=>(a[1]+a[3]/2+a[2]+a[4]/2)-(b[1]+b[3]/2+b[2]+b[4]/2));
+ const slab=`<polygon class="p3b" points="${pt([P(x0,y1,0),P(x1,y1,0),P(x1,y1,-D),P(x0,y1,-D)])}"/><polygon class="p3b" points="${pt([P(x1,y0,0),P(x1,y1,0),P(x1,y1,-D),P(x1,y0,-D)])}"/><polygon class="p3b top" points="${pt([P(x0,y0,0),P(x1,y0,0),P(x1,y1,0),P(x0,y1,0)])}"/>`;
+ const kk=ks.map(k=>{const x=k[1],y=k[2],w=k[3],h=k[4],zs=plZones(k),dd=plDev(k),n=dd.filter(d=>isLight(d)&&val(d,'onoff')).length,tm=dd.find(d=>val(d,'measure_temperature')!=null),hh=H+(plSel===k[0]?20:0);
+  const T=[P(x,y,hh),P(x+w,y,hh),P(x+w,y+h,hh),P(x,y+h,hh)],S=[P(x,y+h,0),P(x+w,y+h,0),P(x+w,y+h,hh),P(x,y+h,hh)],E=[P(x+w,y,0),P(x+w,y+h,0),P(x+w,y+h,hh),P(x+w,y,hh)];
+  const c=P(x+w/2,y+h/2,hh),nm=plNaam(k),fs=Math.round(Math.max(24,Math.min(40,Math.min(w,h)*1.9/(nm.length*.6))));
+  const sub=(tm?'🌡 '+nl(val(tm,'measure_temperature'))+'°':'')+(n?(tm?' · ':'')+'💡 '+n:'');
+  return `<g class="plk p3 ${n?'on':''} ${plSel===k[0]?'sel':''} ${zs.length?'':'leeg'}" onclick="plKies('${k[0]}')"><polygon class="p3s" points="${pt(S)}"/><polygon class="p3e" points="${pt(E)}"/><polygon class="p3t" points="${pt(T)}"/><text x="${c[0].toFixed(1)}" y="${(c[1]+fs*.3).toFixed(1)}" style="font-size:${fs}px">${esc(nm)}</text>${sub?`<text class="sub" x="${c[0].toFixed(1)}" y="${(c[1]+fs*.3+fs*.95).toFixed(1)}" style="font-size:${Math.round(fs*.8)}px">${sub}</text>`:''}</g>`}).join('');
+ return `<div class="plc"><h2>${f.t}</h2><svg viewBox="${mx.toFixed(0)} ${my.toFixed(0)} ${(Mx-mx).toFixed(0)} ${(My-my).toFixed(0)}" role="img" aria-label="3D plattegrond ${f.t}">${slab}${kk}</svg></div>`}
 function plattegrond(){
- const kaart=f=>{const kk=f.k.map(k=>{const zs=plZones(k),dd=plDev(k),n=dd.filter(d=>isLight(d)&&val(d,'onoff')).length,tm=dd.find(d=>val(d,'measure_temperature')!=null);
+ const kaart=f=>{if(plMode==='3d')return pl3(f);const kk=f.k.map(k=>{const zs=plZones(k),dd=plDev(k),n=dd.filter(d=>isLight(d)&&val(d,'onoff')).length,tm=dd.find(d=>val(d,'measure_temperature')!=null);
    return `<g class="plk ${n?'on':''} ${plSel===k[0]?'sel':''} ${zs.length?'':'leeg'}" onclick="plKies('${k[0]}')"><rect class="pr" x="${k[1]}" y="${k[2]}" width="${k[3]}" height="${k[4]}" rx="6"/><text x="${k[1]+k[3]/2}" y="${k[2]+k[4]/2-4}" ${k[3]<80?`transform="rotate(-90 ${k[1]+k[3]/2} ${k[2]+k[4]/2})"`:''}>${esc(plNaam(k))}</text><text class="sub" x="${k[1]+k[3]/2}" y="${k[2]+k[4]/2+26}" ${k[3]<80?`transform="rotate(-90 ${k[1]+k[3]/2} ${k[2]+k[4]/2})"`:''}>${tm?'🌡 '+nl(val(tm,'measure_temperature'))+'°':''}${n?(tm?' · ':'')+'💡 '+n:''}</text></g>`}).join('');
   return `<div class="plc"><h2>${f.t}</h2><svg viewBox="${f.vb.join(' ')}" role="img" aria-label="Plattegrond ${f.t}">${f.deco}${kk}</svg></div>`};
  let det='<div class="pm">Tik op een kamer op de plattegrond voor lampen en sensoren.<br><br>Klopt een kamer niet? Tik erop en kies onderaan welke Homey-kamer(s) erbij horen.</div>';
@@ -1378,7 +1398,7 @@ function plattegrond(){
   det=`<div class="pt">${esc(plNaam(k))}</div>${zs.length?'':'<div class="pm">Nog geen Homey-kamer gekoppeld.</div>'}<div class="pd">${ch.length?ch.map(c=>`<span>${c}</span>`).join(''):'<span>geen sensoren</span>'}</div>`
    +(l.length?`<div class="pl">${l.map(d=>`<button class="${val(d,'onoff')?'on':''}" onclick="set('${d.id}','onoff',${!val(d,'onoff')})">${val(d,'onoff')?'💡':'⚫'} ${esc(d.name)}</button>`).join('')}</div>${dv!=null?`<input type="range" min="0" max="1" step="0.05" value="${dv}" style="width:100%;margin-top:8px" aria-label="Helderheid" onchange="plDim('${k[0]}',+this.value)">`:''}<div class="pd"><button class="pb" onclick="plOff('${k[0]}')">Alles uit${n?' ('+n+' aan)':''}</button></div>`:(zs.length?'<div class="pm">Geen lampen in deze kamer.</div>':''))
    +`<div class="pm">Homey-kamer(s) bij dit vak (tik om aan of uit te zetten):</div><div class="pd">${Object.keys(zones).filter(q=>zones[q].parent).sort((a,b)=>(zones[a].name||'').localeCompare(zones[b].name||'','nl')).map(q=>`<button class="pb" style="${zs.includes(q)?'background:#8ab4ff44;border-color:#8ab4ff':''}" onclick="plKoppel('${k[0]}','${q}')">${esc(zones[q].name)}</button>`).join('')}</div>`}
- return `<div class="plg">${PLAN.map(kaart).join('')}<div class="pld"><h2>Kamer</h2>${det}</div></div>`}
+ return `<div class="plg">${PLAN.map(kaart).join('')}<div class="pld"><div class="plmo"><button class="${plMode==='3d'?'a':''}" onclick="plModus('3d')">3D</button><button class="${plMode==='2d'?'a':''}" onclick="plModus('2d')">2D</button></div><h2>Kamer</h2>${det}</div></div>`}
 function kamers(){
  const all=Object.values(dev);
  const ids=Object.keys(zones).filter(z=>all.some(d=>d.zone===z&&(isLight(d)||val(d,'target_temperature')!=null||(val(d,'measure_temperature')!=null)||d.capabilitiesObj?.speaker_playing)));
