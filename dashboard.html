@@ -89,7 +89,7 @@ body.een .kt{justify-content:space-between;padding:8px 10px}body.een .kh2 .bulb{
 @media(min-width:900px) and (min-height:500px){
 body.een{height:calc(var(--vh,1vh)*100);overflow:hidden;padding:8px 14px 74px;display:flex;flex-direction:column}
 html.zm{overflow:hidden;height:100%}html.zm body{transform:scale(var(--zs));transform-origin:0 0;width:var(--bw);height:var(--bh);overflow:auto;position:relative;box-sizing:border-box}html.zm body:not(.een) nav{position:sticky;left:auto;bottom:12px;transform:none;margin:16px auto 12px;width:max-content;max-width:100%}
-body.een nav{position:static;transform:none;margin:8px auto 0;flex:none;align-self:center}body.een{padding-bottom:8px}body.een main{flex:1;min-height:0}
+nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 12px!important;min-width:62px}nav .ni{font-size:20px;line-height:1.1}nav .nt{font-size:10px;opacity:.85}.meer{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;gap:4px;background:#3b2a5cf5;padding:6px;border-radius:20px;box-shadow:0 4px 18px #0008}body.een nav{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto 0;flex:none;align-self:center}body.een{padding-bottom:8px}body.een main{flex:1;min-height:0}
 body.een #groet{font-size:20px;margin:0}body.een header{flex:none;flex-wrap:nowrap;gap:14px}body.een #clock{font-size:44px;line-height:1}body.een .right{font-size:20px}
 body.een #status{margin:0;font-size:12px}body.een #feest{font-size:15px;margin:0}
 body.een main{flex:1;min-height:0}
@@ -156,7 +156,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 14:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 15:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -170,7 +170,7 @@ const CFG={
  agenda:[] // bv. ['2026-12-14','15:30','Zwemles']
 };
 // ========================================
-const TABS=['Vandaag','Kamers','Energie','Agenda','Huis','Kids'];
+const TABS=['Vandaag','Kamers','Energie','Agenda','Huis','Kids'];let meer=false;const NAV=[[0,'🏠','Dashboard'],[5,'🧒','Kids'],[3,'📅','Agenda'],[4,'⚙️','Huis'],[-1,'⋯','Meer']];
 let wx,tab=0, live=false, dev={}, zones={};
 let auth={}; try{auth=JSON.parse(localStorage.homey||'{}')}catch(e){}
 const fixUrl=u=>{u=String(u||'').trim().replace(/\/+$/,'');return u&&!/^https?:\/\//i.test(u)?'http://'+u:u};auth.url=fixUrl(auth.url);
@@ -727,7 +727,7 @@ function render(){
  const hue=list('measure_temperature').find(d=>/outdoor|buiten/i.test(d.name)), knmi=find('current_temp');
  const o=hue?val(hue,'measure_temperature'):knmi?val(knmi,'current_temp'):wx;
  $('out').textContent=o!=null?nl(o)+'°':'–';
- $('nav').innerHTML=[0,5,1,2,3,4].map(i=>`<button class="${i===tab?'act':''}" onclick="tab=${i};if(tab===5){zwemLaad();hyLaad()}render()">${TABS[i]}</button>`).join('');
+ $('nav').innerHTML=NAV.map(([i,ic,nm])=>`<button class="${(i===tab||(i===-1&&(tab===1||tab===2)))?'act':''}" onclick="${i===-1?'meer=!meer;render()':'meer=false;tab='+i+';if(tab===5){zwemLaad();hyLaad()}render()'}"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')+(meer?`<div class="meer">${[[1,'🚪','Kamers'],[2,'⚡','Energie']].map(([i,ic,nm])=>`<button class="${i===tab?'act':''}" onclick="meer=false;tab=${i};render()"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')}</div>`:'');
  document.body.classList.toggle('een',tab===0||tab===5||tab===1);document.body.classList.toggle('kidsmode',tab===5);
  $('main').innerHTML=view();
  syncAft();
