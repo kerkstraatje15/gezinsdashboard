@@ -235,9 +235,16 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .wk3 td,.wk3 th{padding:1px 2px!important;line-height:1.15}.wk3 td:nth-child(2){font-size:15px}.wk3 .wku .br{height:24px!important}.wk3 .wkc svg{width:72px!important;height:72px!important}.wk3 .wkn .wki{font-size:38px}.wk3 .wkn b{font-size:36px}.wk3 .kol{gap:8px}.wk3 .wkt{padding:4px 7px}.wk3 .wkt b{font-size:16px}.wk3 .rimg{height:90px!important}.wk3 .rb2{height:30px!important}.wk3 .wkr{padding:1px 0}
 .wk3 .wkb{flex:1 1 auto!important;min-height:250px;display:flex;flex-direction:column}.wk3 .wkb .rimg{flex:1!important;height:auto!important;min-height:0}.wk3 .wkb .rimg img{width:100%;height:100%;max-height:none;object-fit:contain}.wk3 .wkm{max-height:150px;overflow-y:auto!important;flex:none}.wk3 .wkm::-webkit-scrollbar{display:none}
 .een.wk3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)}.wk3 .wkm{max-height:104px!important}.wk3 .wkrs{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.wk3 .wkm h2{margin-bottom:3px}.wk3 .wkb{min-height:300px}
+
+.wk3 .wkv{display:flex;gap:8px;align-items:stretch}.wk3 .wkv svg{width:118px;height:124px;flex:none}
+.wk3 .wkv .wkg{flex:1;align-content:start}
+.wk3 .wvw{animation:wvw 3s linear infinite}@keyframes wvw{to{transform:translateX(-50px)}}
+.wk3 .wvd{stroke-dasharray:6 8;animation:wvd .9s linear infinite}@keyframes wvd{to{stroke-dashoffset:-14}}
+.wk3 .wvp{animation:wvp 2s ease-in-out infinite alternate;transform-origin:50% 50%;transform-box:fill-box}@keyframes wvp{to{transform:scaleX(1.12)}}
+@media(prefers-reduced-motion:reduce){.wk3 .wvw,.wk3 .wvd,.wk3 .wvp{animation:none}}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 20:45</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 21:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1355,6 +1362,16 @@ async function omLaad(){try{const u=`https://api.open-meteo.com/v1/forecast?lati
 setInterval(omLaad,900000);setTimeout(omLaad,4000);
 const bftN=k=>['Windstil','Zeer zwak','Zwak','Matig','Matig','Vrij krachtig','Krachtig','Hard','Stormachtig','Storm','Zware storm','Zeer zware storm','Orkaan'][Math.max(0,Math.min(12,Math.round(k||0)))];
 const uvN=u=>u==null?'':u<3?'laag':u<6?'matig':u<8?'hoog':'zeer hoog';
+
+function vaasSvg(p){
+ const lo=970,hi=1050,P=p==null?null:Number(p),lv=P==null?0:Math.max(0,Math.min(1,(P-lo)/(hi-lo))),over=P!=null&&P>=1030;
+ const top=8,bot=138,y=bot-lv*(bot-top);
+ const vase='M36 8 H64 C62 30 60 40 70 56 C92 82 88 120 72 138 H28 C12 120 8 82 30 56 C40 40 38 30 36 8 Z';
+ const wave=`M-50 ${y} q12.5 -5 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V150 H-50 Z`;
+ const T=[[1040,'1040'],[1030,'1030'],[1013,'1013'],[1000,'1000'],[980,'980']].map(([h,t])=>{const ty=bot-(h-lo)/(hi-lo)*(bot-top);return `<line x1="96" x2="102" y1="${ty}" y2="${ty}" stroke="#ffffff66"/><text x="105" y="${ty+3}" font-size="8" fill="#ffffffaa">${t}</text>`}).join('');
+ const dr=over?`<path class="wvd" d="M64 8 C66 30 63 38 72 54 C92 80 95 118 80 136" fill="none" stroke="#7cc4ff" stroke-width="3" stroke-linecap="round"/><path class="wvd" d="M36 8 C34 30 37 38 28 54 C8 80 5 118 20 136" fill="none" stroke="#7cc4ff" stroke-width="3" stroke-linecap="round"/><ellipse class="wvp" cx="50" cy="144" rx="38" ry="4.5" fill="#4aa8ff" fill-opacity=".55"/>`:'';
+ return `<svg viewBox="0 0 132 150" aria-label="Luchtdruk">${dr}<defs><clipPath id="vc"><path d="${vase}"/></clipPath></defs><path d="${vase}" fill="#ffffff0d"/><g clip-path="url(#vc)"><g class="wvw"><path d="${wave}" fill="#4aa8ff" fill-opacity=".85"/></g></g><path d="${vase}" fill="none" stroke="#cfe6ff" stroke-width="2.5" stroke-linejoin="round"/>${over?'<ellipse cx="50" cy="8" rx="16" ry="3" fill="#7cc4ff"/>':''}${T}</svg>`}
+const vaasTxt=p=>p==null?'':p<985?'Storm in aantocht':p<1000?'Regenachtig':p<1015?'Wisselvallig':p<1030?'Mooi weer':'Zeer droog · vaas loopt over';
 function weerPagina(){
  const k=find('current_temp');
  const g=c=>k?val(k,c):null,n=(v,d=1)=>v==null?'–':nl(v,d);
@@ -1387,9 +1404,9 @@ function weerPagina(){
  const knm=k?'':'<p>Geen KNMI-weerdata gevonden in Homey.</p>';
  return `<div class="een wk3">
  <div class="kol"><div class="card"><h2>Nu in ${esc(g('city')||'je buurt')}</h2>${knm}<div class="wkn"><span class="wki">${WI(g('image'),g('recap'))}</span><div><b>${n(g('current_temp'))}°</b><small>${esc(g('recap')||'')} · voelt als ${n(g('feel_temp'))}°</small></div></div>
-  <div class="wkg g2" style="margin-top:8px">${tl('🌡️ Min / max vandaag',n(g('expected_today_min_temp'),0)+'° / '+n(g('expected_today_max_temp'),0)+'°')}${tl('💧 Dauwpunt',n(g('dew_point'))+'°')}</div></div>
-  <div class="card"><h2>Wind</h2><div class="wkc">${compass}<div class="wkg g2" style="flex:1">${tl('Kracht',n(g('wind_force'),0)+' Bft','',)}${tl('Richting',esc(g('wind_direction')||'–'),n(g('wind_direction_degrees'),0)+'°')}${tl('Snelheid',n(g('wind_speed_k_m_h'),0),'km/u')}${tl('Vlagen',om.wind_gusts_10m!=null?n(om.wind_gusts_10m,0):'–','km/u')}</div></div><small style="opacity:.6">${bftN(g('wind_force'))} · ${n(g('wind_speed_m_s'))} m/s · ${n(g('wind_speed_knots'),0)} knopen</small></div>
-  <div class="card"><h2>Lucht</h2><div class="wkg">${tl('Luchtdruk',n(g('air_pressure'),0),'hPa')}${tl('Luchtvocht',n(g('humidity'),0),'%')}${tl('Zicht',g('sight')!=null?n(g('sight')/1000,1):'–','km')}${tl('Bewolking',om.cloud_cover!=null?n(om.cloud_cover,0):'–','%')}${tl('UV-index',om.uv_index!=null?n(om.uv_index,1):'–',uvN(om.uv_index))}${tl('Neerslag nu',om.precipitation!=null?n(om.precipitation):'–','mm')}</div></div></div>
+  <div class="wkg" style="margin-top:8px">${tl('🌡️ Min / max vandaag',n(g('expected_today_min_temp'),0)+'° / '+n(g('expected_today_max_temp'),0)+'°')}${tl('💧 Dauwpunt',n(g('dew_point'))+'°')}${tl('🌧️ Neerslag nu',om.precipitation!=null?n(om.precipitation):'–','mm')}</div></div>
+  <div class="card"><h2>Wind</h2><div class="wkc">${compass}<div class="wkg g2" style="flex:1">${tl('Kracht',n(g('wind_force'),0)+' Bft','',)}${tl('Richting',esc(g('wind_direction')||'–'),n(g('wind_direction_degrees'),0)+'°')}${tl('Snelheid',n(g('wind_speed_k_m_h'),0),'km/u')}${tl('Vlagen',om.wind_gusts_10m!=null?n(om.wind_gusts_10m,0):'–','km/u')}</div></div></div>
+  <div class="card"><h2>Luchtdruk <small style="opacity:.65;font-weight:400">${n(g('air_pressure'),0)} hPa · ${vaasTxt(g('air_pressure'))}</small></h2><div class="wkv">${vaasSvg(g('air_pressure'))}<div class="wkg g2">${tl('Luchtvocht',n(g('humidity'),0),'%')}${tl('Zicht',g('sight')!=null?n(g('sight')/1000,1):'–','km')}${tl('Bewolking',om.cloud_cover!=null?n(om.cloud_cover,0):'–','%')}${tl('UV-index',om.uv_index!=null?n(om.uv_index,1):'–',uvN(om.uv_index))}</div></div></div></div>
  <div class="kol"><div class="card"><h2>Verwachting 5 dagen</h2><table><tr><th></th><th></th><th>Max/min</th><th>Regen</th><th>Wind</th><th>Zon</th></tr>${tab5}</table></div>
   <div class="card"><h2>Komende uren</h2>${uur}</div>
   <div class="card"><h2>Zon en licht</h2><div class="wkg">${tl('🌅 Opkomst',esc(su||'–'))}${tl('🌇 Ondergang',esc(sd||'–'))}${tl('☀️ Zonkracht',g('gr_sun')!=null?n(g('gr_sun'),0):'–','W/m²')}${tl('💡 Daglicht buiten',luxV!=null?n(luxV,0):'–','lux')}${tl('Daglengte',dl!=null?n(dl,1):'–','uur')}${tl('Zonuren vandaag',zu!=null?n(zu,1):'–','uur')}</div></div></div>
