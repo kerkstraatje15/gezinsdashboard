@@ -161,7 +161,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 20:30</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 20:50</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -758,9 +758,17 @@ async function enLaad(){
   if(!auth.key){enMsg='Geen Homey API-sleutel ingevuld (tabblad Huis, Overzicht).';return}
   const p1=find('meter_power.daily');if(!p1){enMsg='Geen slimme meter (P1) gevonden.';return}
   enBusy=true;enMsg='Geschiedenis laden…';render();
-  const uri='homey:device:'+p1.id,g=async(id,res)=>{try{return enEnt(await api('insights/log/'+uri+'/'+id+'/entry?resolution='+res))}catch(e){return null}};
+  const uri='homey:device:'+p1.id,errs=[];let LG=null;
+  try{const r=await api('insights/log/');LG=Array.isArray(r)?r:Object.values(r||{})}catch(e){errs.push('lijst: '+e.message)}
+  const g=async(id,res)=>{
+   const m=LG&&LG.find(l=>(l.uri===uri&&l.id===id)||l.id===uri+':'+id||(l.uri===uri&&l.id.endsWith(':'+id)));
+   const cand=[];
+   if(m)cand.push('insights/log/'+m.uri+'/'+m.id+'/entry?resolution='+res,'insights/log/'+encodeURIComponent(m.uri)+'/'+encodeURIComponent(m.id)+'/entry?resolution='+res);
+   cand.push('insights/log/'+uri+'/'+id+'/entry?resolution='+res,'insights/log/'+encodeURIComponent(uri)+'/'+encodeURIComponent(id)+'/entry?resolution='+res,'insights/log/'+encodeURIComponent(uri+':'+id)+'/entry?resolution='+res);
+   for(const p of cand){try{const r=enEnt(await api(p));if(r.length)return r;errs.push(id+': leeg')}catch(e){errs.push(id+': '+e.message)}}
+   return null};
   const [pw,con,ret,gas,gasT]=await Promise.all([g('energy_power','today'),g('meter_power.consumed','thisYear'),g('meter_power.returned','thisYear'),g('meter_gas','thisYear'),g('meter_gas','today')]);
-  EN={pw,con,ret,gas,gasT,t:Date.now()};enMsg=(pw||con)?'':'Homey gaf geen geschiedenis terug (geef de API-sleutel toestemming voor Insights).';
+  EN={pw,con,ret,gas,gasT,t:Date.now()};enMsg=(pw||con)?'':'Homey gaf geen geschiedenis terug. '+(LG?LG.length+' logs gevonden. ':'')+[...new Set(errs)].slice(0,3).join(' | ');EN.err=errs;
  }catch(e){enMsg='Geschiedenis laden mislukt: '+e.message}finally{enBusy=false;render()}}
 setInterval(()=>{if(tab===4&&hsub===2)enLaad()},300000);
 const dk=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
