@@ -99,7 +99,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding
 .een.spo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:8px;min-height:0}.een.spoko{grid-template-columns:minmax(0,1fr)}
 .spo>.card{min-height:0;overflow:hidden;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .sponp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:0;height:100%}
-.spocv{width:min(100%,calc(var(--vh,1vh)*26));aspect-ratio:1;border-radius:16px;background:#ffffff14;display:grid;place-items:center;font-size:56px;flex:none;overflow:hidden}
+.spocv{width:min(100%,calc(var(--vh,1vh)*21));aspect-ratio:1;border-radius:16px;background:#ffffff14;display:grid;place-items:center;font-size:56px;flex:none;overflow:hidden}
 .spocv img,.spoim img{width:100%;height:100%;object-fit:cover;display:block}
 .spoti{font-size:clamp(16px,calc(var(--vh,1vh)*3.2),24px);font-weight:700;line-height:1.15;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .spoar{opacity:.75;font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -108,7 +108,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding
 .spoc{display:flex;gap:10px;align-items:center;justify-content:center;flex:none}
 .spoc button{width:46px;height:46px;border-radius:50%;font-size:20px;padding:0;display:grid;place-items:center}.spoc .pp{width:60px;height:60px;font-size:26px;background:#35d49a;color:#06251a}.spoc .on{outline:2px solid #35d49a}
 .spov{display:flex;align-items:center;gap:8px;width:100%;flex:none}.spov input{flex:1;min-width:0}
-.spodv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;overflow-y:auto;min-height:0;flex:1;align-content:flex-start}
+.spodv{overflow-y:auto;min-height:0;flex:1;width:100%}.spodv .spk{flex-wrap:wrap;justify-content:center;overflow:visible;margin-top:2px}.spodv .spk button.spelend{box-shadow:0 0 0 2px #35d49a88}
 .spodv button{font-size:13px;padding:6px 10px;border-radius:14px}.spodv .act{background:#35d49a;color:#06251a}
 .spotabs{display:flex;gap:6px;flex:none}.spotabs button{flex:1;padding:8px 6px;font-size:15px;border-radius:14px}.spotabs .act{background:#35d49a;color:#06251a}.spotabs .spolos{flex:none;width:44px;opacity:.6}
 .sposc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}.sposc h3{margin:8px 0 6px;font-size:15px}.sposc h3 small{font-weight:400;opacity:.6;margin-left:6px}
@@ -187,7 +187,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 }
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:45</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -559,12 +559,22 @@ const spoT=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s
 const spoImg=o=>{const a=(o&&(o.images||(o.album&&o.album.images)))||[];if(!a.length)return '';return (a.length>1?a[Math.min(1,a.length-1)]:a[0]).url||''};
 const spoIc=t=>/phone|smart/i.test(t)?'📱':/comput/i.test(t)?'💻':/tv/i.test(t)?'📺':/tablet/i.test(t)?'📟':'🔈';
 const spoCov=(u,k)=>u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:`<span>${k||'♪'}</span>`;
+const spoNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const SPKSVG='<svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true"><rect x="3" y="2" width="34" height="48" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="33" r="10" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="33" r="4" fill="currentColor"/></svg>';
+function spoSpk(){
+ const hs=Object.values(dev).filter(d=>(d.virtualClass||d.class)==='speaker'&&d.capabilitiesObj?.speaker_playing),used=new Set();
+ const naam=x=>esc(zones[x.zone]?.name||x.name);
+ const mt=h=>{const c=[spoNorm(zones[h.zone]?.name),spoNorm(h.name)].filter(x=>x.length>=3);return SPD.find(d=>{const n=spoNorm(d.name);return n&&c.some(k=>n===k||n.includes(k)||k.includes(n))})};
+ const t1=hs.map(h=>{const d=mt(h);if(d)used.add(d.id);const dub=hs.filter(y=>naam(y)===naam(h)).length>1;
+  return `<button class="${d&&d.is_active?'act':''} ${val(h,'speaker_playing')?'spelend':''}" style="${d?'':'opacity:.55'}" onclick="${d?`spoKies('${d.id}')`:`toast('Spotify ziet deze speaker nu niet. Speel er eenmalig iets op af met Spotify op je telefoon, dan kun je hem hier kiezen.',8000)`}" aria-label="${naam(h)}">${SPKSVG}<span>${dub?esc(h.name):naam(h)}</span></button>`}).join('');
+ const t2=SPD.filter(d=>!used.has(d.id)).map(d=>`<button class="${d.is_active?'act':''}" onclick="spoKies('${d.id}')" aria-label="${esc(d.name)}">${SPKSVG}<span>${esc(d.name)}</span></button>`).join('');
+ return (t1||t2)?`<div class="spk">${t1}${t2}</div>`:'<small>Geen speakers gevonden. Zet een speaker aan of open Spotify even op een telefoon.</small>'}
 function spoNp(){
  const s=SPN,t=s&&s.item,play=!!(s&&s.is_playing);
  const nm=t?t.name:'Niets aan het spelen',ar=t?(t.artists?t.artists.map(a=>a.name).join(', '):(t.show?t.show.name:'')):'Kies een lijst of zoek iets';
  const pr=t?Math.min(100,(s.progress_ms/t.duration_ms)*100):0;
  const vol=s&&s.device&&s.device.volume_percent!=null?s.device.volume_percent:null;
- const dv=SPD.map(d=>`<button class="${d.is_active?'act':''}" onclick="spoKies('${d.id}')">${spoIc(d.type)} ${esc(d.name)}</button>`).join('')||'<small>Geen speakers gevonden. Zet een speaker aan of open Spotify even op een telefoon.</small>';
+ const dv=spoSpk();
  return `<div class="spocv">${spoCov(spoImg(t),'🎵')}</div><div class="spoti">${esc(nm)}</div><div class="spoar">${esc(ar)}</div>
  <div class="spopg"><i id="spopb" style="width:${pr}%"></i></div><small id="spopt" class="spotm">${t?spoT(s.progress_ms)+' / '+spoT(t.duration_ms):''}</small>
  <div class="spoc"><button class="${s&&s.shuffle_state?'on':''}" onclick="spoCtl('shuf')" aria-label="Willekeurig">🔀</button><button onclick="spoCtl('prev')" aria-label="Vorige">⏮</button><button class="pp" onclick="spoCtl('pp')" aria-label="${play?'Pauze':'Afspelen'}">${play?'⏸':'▶'}</button><button onclick="spoCtl('next')" aria-label="Volgende">⏭</button><button class="${s&&s.repeat_state&&s.repeat_state!=='off'?'on':''}" onclick="spoCtl('rep')" aria-label="Herhalen">🔁</button></div>
