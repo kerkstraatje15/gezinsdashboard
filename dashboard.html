@@ -139,7 +139,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 08:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 08:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -552,7 +552,7 @@ async function zwemLaad(){
   zwMsg='Zwemscore ophalen…';
   if(typeof M!=='undefined'&&M){zwMsg='Niet beschikbaar in de Claude-preview, wel op de tablet via de Homey-app.';return}
   if(!auth.key){zwMsg='Geen Homey API-sleutel ingevuld (tabblad Huis).';return}
-  const t=await api('flow/flowtoken/');
+  let t,fe;for(const p of ['flowtoken/flowtoken/','flowtoken/flowtoken','flow/flowtoken/','flow/flowtoken']){try{t=await api(p);if(t)break}catch(e){fe=e}}if(!t)throw fe||new Error('geen tokens');
   const l=Array.isArray(t)?t:Object.values(t);
   const tk=l.find(x=>/Raff_Zwemscore_JSON$/i.test(x.id||'')||x.title==='Raff_Zwemscore_JSON');
   if(!tk){zwMsg='Tag Raff_Zwemscore_JSON niet gevonden. Start het script Raff_zwemscore_Engine één keer.';return}
