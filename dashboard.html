@@ -187,7 +187,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 11:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 11:35</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -525,7 +525,7 @@ setInterval(()=>{if(tab!==7||!SPN||!SPN.is_playing||!SPN.item)return;
  const el=$('spopb'),tt=$('spopt');if(!el)return;const p=Math.min(SPN.item.duration_ms,SPN.progress_ms+(Date.now()-SPN._at));
  el.style.width=(p/SPN.item.duration_ms*100)+'%';if(tt)tt.textContent=spoT(p)+' / '+spoT(SPN.item.duration_ms)},1000);
 const spoT=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const spoImg=o=>{const a=o&&(o.images||(o.album&&o.album.images)||[]);if(!a.length)return '';return (a.length>1?a[Math.min(1,a.length-1)]:a[0]).url||''};
+const spoImg=o=>{const a=(o&&(o.images||(o.album&&o.album.images)))||[];if(!a.length)return '';return (a.length>1?a[Math.min(1,a.length-1)]:a[0]).url||''};
 const spoIc=t=>/phone|smart/i.test(t)?'📱':/comput/i.test(t)?'💻':/tv/i.test(t)?'📺':/tablet/i.test(t)?'📟':'🔈';
 const spoCov=(u,k)=>u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:`<span>${k||'♪'}</span>`;
 function spoNp(){
