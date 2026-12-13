@@ -51,6 +51,7 @@ nav button{padding:12px 9px}
 .mt{min-width:0;flex:1}.mt h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.ctl button{width:44px;height:44px;padding:0}.ctl .pp{background:#1ed760;color:#06210f;width:48px;height:48px;font-size:20px}.ctl input{flex:1;min-width:100px;accent-color:#1ed760}
 .vol{display:flex;align-items:center;gap:8px;margin-top:10px}.vol button{width:40px;height:40px;padding:0;font-size:18px}.vol input{flex:1;min-width:100px;accent-color:#1ed760}.vp{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.lijsten{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.lijsten button{padding:7px 11px;border-radius:99px;background:#ffffff14;border:1px solid #1ed76066;font-size:13px;font-weight:600}.een .lijsten{margin-top:6px;gap:4px}.een .lijsten button{padding:4px 8px;font-size:11px}
 .spk{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}.spk button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:74px;padding:8px 6px;font-size:12px;line-height:1.2;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;color:#aab4c8}.spk button svg{display:block}.spk button.act{color:#1ed760;border-color:#1ed76080;background:#1ed76024}.spk button.spelend svg{animation:spkb 1s ease-in-out infinite}.spk button span{color:#e8ecf5;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@keyframes spkb{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.spk button.spelend svg{animation:none}}
 .weer .nu{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.wi{font-size:44px;line-height:1}.wmeta{margin-left:auto;display:grid;gap:4px;text-align:right}
 .dagen{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;text-align:center}.dagen div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;background:#ffffff0d}.dagen .wi{font-size:28px}.dagen b{font-size:18px}.rain{color:#7fd4ff}
@@ -139,7 +140,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 09:30</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 09:50</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -302,6 +303,13 @@ async function media(id,cap,value){
  try{await api(`devices/device/${id}/capability/${cap}`,{method:'PUT',body:JSON.stringify({value})});setTimeout(load,800)}
  catch(e){$('status').textContent='Muziek bedienen mislukt: '+e.message;load()}
 }
+const LIJSTEN=[['🧒', 'Kids Zomerhits', '8d122d34-9ca8-4187-ab24-4ed7799edc14'], ['🪩', 'Kinderdisco', 'b2987a3a-dbe9-4320-97c3-6ce296682389'], ['🏆', 'Kids Top 20', '40dad529-fe66-484b-ad7f-318806fe8cb7'], ['🌴', 'Relax & Chill', '5686db12-a509-4814-9f23-61f6a05057e5'], ['☕', 'Koffie', '140e80ac-e578-4bcc-a058-06ca0a9a91ea'], ['🇳🇱', 'Beste van NL', '774d7480-a449-4588-a374-6f25aff0c63f']];
+async function lijst(n){const l=LIJSTEN[n];
+ if(typeof M!=='undefined'&&M){toast('Muziek starten werkt op de tablet via de Homey-app, niet in de preview.',6000);return}
+ if(!auth||!auth.key){toast('Geen Homey API-sleutel ingevuld (tabblad Huis).',8000);return}
+ try{await api('flow/flow/'+l[2]+'/trigger',{method:'POST',body:'{}'});toast('Keuken: '+l[1]+' wordt gestart ♪',5000);setTimeout(()=>{try{load()}catch(e){}},4000)}
+ catch(e){toast('Muziek starten mislukt: '+e.message+(/40[13]/.test(e.message)?' (API-sleutel mag geen flows starten)':''),12000)}
+}
 function muziek(){
  const l=Object.values(dev).filter(d=>(d.virtualClass||d.class)==='speaker'&&d.capabilitiesObj?.speaker_playing);
  if(!l.length)return '';
@@ -311,6 +319,7 @@ function muziek(){
  return `<div class="card muziek"><div class="cover">♪</div><div class="mt"><small>${play?'Speelt nu':'Gepauzeerd'} · ${naam(d)}</small><h3>${esc(tr)}</h3><div>${esc(ar)}</div>
  <div class="ctl"><button onclick="media('${d.id}','speaker_prev',true)" aria-label="Vorige">⏮</button><button class="pp" onclick="media('${d.id}','speaker_playing',${!play})" aria-label="${play?'Pauze':'Afspelen'}">${play?'⏸':'▶'}</button><button onclick="media('${d.id}','speaker_next',true)" aria-label="Volgende">⏭</button></div>
  <div class="vol"><button ${d.capabilitiesObj.volume_mute?'':'hidden'} onclick="media('${d.id}','volume_mute',${!val(d,'volume_mute')})" aria-label="Dempen">${val(d,'volume_mute')?'🔇':'🔊'}</button><button ${vol==null?'disabled':''} onclick="media('${d.id}','volume_set',${Math.max(0,Math.round(((vol||0)-.05)*100)/100)})" aria-label="Zachter">−</button><input type="range" min="0" max="1" step="0.01" value="${vol??0}" ${vol==null?'disabled':''} oninput="this.nextElementSibling.textContent=Math.round(this.value*100)+'%'" onchange="media('${d.id}','volume_set',+this.value)" aria-label="Volume"><button ${vol==null?'disabled':''} onclick="media('${d.id}','volume_set',${Math.min(1,Math.round(((vol||0)+.05)*100)/100)})" aria-label="Harder">+</button><span class="vp">${vol==null?'–':Math.round(vol*100)+'%'}</span></div>
+ <div class="lijsten">${LIJSTEN.map((x,n)=>`<button onclick="lijst(${n})">${x[0]} ${x[1]}</button>`).join('')}</div>
  ${l.length>1?`<div class="spk">${l.map(x=>{const dub=l.filter(y=>naam(y)===naam(x)).length>1;return `<button class="${x.id===d.id?'act':''} ${val(x,'speaker_playing')?'spelend':''}" onclick="spk='${x.id}';render()" aria-label="${naam(x)}"><svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true"><rect x="3" y="2" width="34" height="48" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="33" r="10" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="33" r="4" fill="currentColor"/></svg><span>${dub?esc(x.name):naam(x)}</span></button>`}).join('')}</div>`:''}</div></div>`;
 }
 // ===== AFTELLEN =====
