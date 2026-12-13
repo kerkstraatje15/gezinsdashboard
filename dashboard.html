@@ -139,7 +139,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 08:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 08:55</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -461,8 +461,14 @@ async function spreek(t){
  if(!id){meld('Keuken-speaker: variabele Dashboard_Spreek niet gevonden of niet leesbaar'+(hyMsg?' ('+hyMsg+')':'')+'. Ik gebruik de tablet zelf.',12000);spreekBrowser(t);return}
  let v=String(t).replace(/[.]+$/,'')+'.'.repeat(1+(spN++%3));if(v===hy['Dashboard_Spreek'])v+='.';
  try{
-  try{await api('logic/variable/'+id,{method:'PUT',body:JSON.stringify({variable:{value:v}})})}
-  catch(e){await api('logic/variable/'+id,{method:'PUT',body:JSON.stringify({value:v})})}
+  let ok=false,log=[];
+  for(const [m,b] of [['PUT',{variable:{value:v}}],['PUT',{value:v}],['PATCH',{variable:{value:v}}],['PATCH',{value:v}]]){
+   try{const r=await api('logic/variable/'+id,{method:m,body:JSON.stringify(b)});
+    const g=await api('logic/variable/'+id);const cur=(g&&g.value!==undefined)?g.value:(g&&g.variable&&g.variable.value);
+    log.push(m+' ok, waarde '+(cur===v?'gelijk':'niet gewijzigd'));if(cur===v){ok=true;break}}
+   catch(e){log.push(m+' '+e.message)}
+  }
+  if(!ok)throw new Error(log.join(' | '));
   hy['Dashboard_Spreek']=v;meld('Naar de keuken-speaker gestuurd ✓',4000);
  }catch(e){meld('Spreken op de keuken mislukt: '+e.message+(/40[13]/.test(e.message)?' (de API-sleutel mag geen logic-variabelen schrijven)':''),15000);spreekBrowser(t)}
 }
