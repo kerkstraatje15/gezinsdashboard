@@ -142,7 +142,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 11:30</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 11:50</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -670,9 +670,9 @@ function save(){
  load();
 }
 function forget(){auth={};live=false;try{localStorage.removeItem('homey')}catch(e){}load()}
-let mb=0;try{const q=new URLSearchParams(location.search).get('mb');if(q!==null)localStorage.mb=q;mb=Number(localStorage.mb)||0}catch(e){}
+let mb=0;try{const q=new URLSearchParams(location.search).get('mb');if(q!==null)localStorage.mb=q;mb=localStorage.mb===undefined?(/Android/i.test(navigator.userAgent)?72:0):(Number(localStorage.mb)||0)}catch(e){}
 const fitH=()=>{const r=document.documentElement.style;const vv=window.visualViewport?visualViewport.height:innerHeight;const h=Math.max(300,Math.min(innerHeight,vv)-mb);r.setProperty('--h',h+'px');r.setProperty('--vh',h/100+'px');r.setProperty('--mb',mb+'px')};fitH();
-function mbStap(){mb=mb>=120?0:mb+30;try{localStorage.mb=mb}catch(e){}fitH();toast('Onderrand: '+mb+' px (tik op de klok om te wisselen)',5000)}
+function mbStap(){mb=mb>=144?0:mb+24;try{localStorage.mb=mb}catch(e){}fitH();toast('Onderrand: '+mb+' px (tik op de klok om te wisselen)',5000)}
 if(window.visualViewport)visualViewport.addEventListener('resize',fitH);addEventListener('resize',fitH);addEventListener('orientationchange',fitH);
 
 const ACM=[['OFF','⏻','Uit'],['HEAT','🔥','Verwarmen'],['COOL','❄️','Koel'],['AUTO','🅰️','Auto']];
