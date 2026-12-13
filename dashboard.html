@@ -141,7 +141,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 10:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 10:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -589,7 +589,11 @@ async function zwemLaad(){
  }catch(e){zwMsg='Zwemscore ophalen mislukt: '+e.message+(/40[13]/.test(e.message)?' (geef de API-sleutel toestemming voor Flows lezen)':'');if(tab===5)render()}
 }
 const KRK=['','#22c55e','#f59e0b','#ef4444'];
-const symb=v=>{if(!(zwLive&&zwLive.icons)&&v>=1&&v<=3)return `<span class="kr2" style="background:${KRK[v]}">🐊</span>`;const k=['','Groen','Oranje','Rood'][v];const u=zwLive&&zwLive.icons&&zwLive.icons[k];return u?`<img class="kr" src="${esc(u)}" alt="${k}" onerror="this.replaceWith(document.createTextNode('${SMILE[v]||'·'}'))">`:(SMILE[v]||'·')};
+const ZWB='https://feelfitcenterroerdalen.zwemscore.nl/symbolen/';
+const ZWI={Groen:ZWB+'symbool41a.png',Oranje:ZWB+'symbool41b.png',Rood:ZWB+'symbool41c.png'};
+const symb=v=>{const k=['','Groen','Oranje','Rood'][v];if(!k)return SMILE[v]||'·';const u=(zwLive&&zwLive.icons&&zwLive.icons[k])||ZWI[k];
+ const fb=`<span class="kr2" style="background:${KRK[v]}">🐊</span>`;
+ return `<img class="kr" src="${esc(u)}" alt="${k}" referrerpolicy="no-referrer" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(fb)}')">`};
 function zwem(){
  const z=zwLive?{...CFG.zwem,badge:zwLive.badge,doelen:zwLive.doelen}:CFG.zwem,c=KIDS[z.kind]||KIDS[0],cols=(zwLive?zwLive.cols:zw.cols).slice(0,2);
  return `<div class="card sec zwem fl" style="--k:${c.kleur}"><div class="sk"><h2>🏊 Raff Zwemscore</h2>${zwLive?`<span class="badge">${esc(z.badge)}</span>`:`<button class="badge" onclick="zwNieuw()" title="Nieuwe meting toevoegen">${esc(z.badge)} · ＋</button>`}</div>
