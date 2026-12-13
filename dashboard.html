@@ -453,13 +453,15 @@ function spreekBrowser(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl
 let hyId={},spN=0;
 async function spreek(t){
  const id=hyId['Dashboard_Spreek'];
- if(!(hyOn()&&id)){spreekBrowser(t);return}
+ const meld=(m,ms)=>{const e=$('status');if(!e)return;e.textContent=m;clearTimeout(meld.t);meld.t=setTimeout(()=>{if(e.textContent===m)e.textContent=''},ms)};
+ if(!hyOn()){meld('Keuken-speaker: geen API-sleutel ingevuld (tabblad Huis). Ik gebruik de tablet zelf.',12000);spreekBrowser(t);return}
+ if(!id){meld('Keuken-speaker: variabele Dashboard_Spreek niet gevonden of niet leesbaar'+(hyMsg?' ('+hyMsg+')':'')+'. Ik gebruik de tablet zelf.',12000);spreekBrowser(t);return}
  let v=String(t).replace(/[.]+$/,'')+'.'.repeat(1+(spN++%3));if(v===hy['Dashboard_Spreek'])v+='.';
  try{
   try{await api('logic/variable/'+id,{method:'PUT',body:JSON.stringify({variable:{value:v}})})}
   catch(e){await api('logic/variable/'+id,{method:'PUT',body:JSON.stringify({value:v})})}
-  hy['Dashboard_Spreek']=v;
- }catch(e){hyMsg='Spreken op de keuken mislukt: '+e.message;spreekBrowser(t)}
+  hy['Dashboard_Spreek']=v;meld('Naar de keuken-speaker gestuurd ✓',4000);
+ }catch(e){meld('Spreken op de keuken mislukt: '+e.message+(/40[13]/.test(e.message)?' (de API-sleutel mag geen logic-variabelen schrijven)':''),15000);spreekBrowser(t)}
 }
 function leesVraag(i){const v=dagVraag(i);spreek(v.say+' '+v.o.map(x=>v.fmt(x).replace('€','')+(v.fmt(x)[0]==='€'?' euro':'')).join(', of ').replace(/(\d\d):(\d\d)/g,'$1 uur $2'))}
 let vpop=null,vpopT=0;
