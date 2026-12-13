@@ -143,7 +143,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 12:10</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 12:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -672,7 +672,7 @@ function save(){
 }
 function forget(){auth={};live=false;try{localStorage.removeItem('homey')}catch(e){}load()}
 let zs=1,mb=0;try{const q=new URLSearchParams(location.search);if(q.get('zs')!==null)localStorage.zs=q.get('zs');if(q.get('mb')!==null)localStorage.mb=q.get('mb');zs=localStorage.zs===undefined?(/Android/i.test(navigator.userAgent)?.85:1):(Number(localStorage.zs)||1);mb=Number(localStorage.mb)||0}catch(e){}
-const fitH=()=>{const de=document.documentElement,r=de.style;const vv=window.visualViewport?visualViewport.height:innerHeight;const h=Math.max(300,Math.min(innerHeight,vv)-mb);r.setProperty('--h',h+'px');r.setProperty('--vh',h/100+'px');r.setProperty('--mb',mb+'px');r.setProperty('--zs',zs);r.setProperty('--bw',innerWidth+'px');r.setProperty('--bh',h+'px');de.classList.toggle('zm',zs<1)};fitH();
+const fitH=()=>{const de=document.documentElement,r=de.style;const vv=window.visualViewport?visualViewport.height:innerHeight;const h=Math.max(300,Math.min(innerHeight,vv)-mb);r.setProperty('--h',h+'px');r.setProperty('--vh',h/100+'px');r.setProperty('--mb',mb+'px');r.setProperty('--zs',zs);r.setProperty('--bw',Math.round(innerWidth/zs)+'px');r.setProperty('--bh',h+'px');de.classList.toggle('zm',zs<1)};fitH();
 function mbStap(){const L=[1,.92,.85,.78,.72,.66];let i=L.findIndex(x=>Math.abs(x-zs)<.005);zs=L[(i+1)%L.length];try{localStorage.zs=zs}catch(e){}fitH();toast('Schaal: '+Math.round(zs*100)+'% (tik op de klok om te wisselen)',5000)}
 if(window.visualViewport)visualViewport.addEventListener('resize',fitH);addEventListener('resize',fitH);addEventListener('orientationchange',fitH);
 
