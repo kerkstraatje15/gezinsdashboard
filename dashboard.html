@@ -156,7 +156,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 16:50</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:00</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -319,8 +319,8 @@ const GER=[
  ['Nasi met kip','alles',[['Rijst',300,'g'],['Nasi-groente',1,'pak'],['Kipstukjes',400,'g'],['Nasikruiden',1,'zakje'],['Eieren',2,'stuks']]]
 ];
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
-// aantal personen per dag: ma t/m wo 4; za en zo alleen in oneven weken 4; overige dagen 2 (aanname)
-const PERS_STD=2,PERS_VOL=4;
+// aantal personen per dag: ma t/m wo 4; za en zo alleen in oneven weken 4; overige dagen 3
+const PERS_STD=3,PERS_VOL=4;
 const persDag=i=>{const w=isoWeek(new Date());return (i>=1&&i<=3)||((i===6||i===0)&&w%2===1)?PERS_VOL:PERS_STD};
 let MENU={};try{MENU=JSON.parse(localStorage.menu||'{}')}catch(e){}
 const MENU0={1:'Spaghetti bolognese',2:'Gebakken aardappels, groente en vlees',3:'Frietjes met kipnuggets en groente',4:'Lasagne',5:'Pizza',6:'Taco’s met gehakt',0:'Stoofpot met aardappels'};
@@ -344,7 +344,7 @@ const menuPagina=()=>{
  if(mkies!==null){const k=DAGT[mkies],pas=GER.filter(g=>g[1]===k),rest=GER.filter(g=>!pas.includes(g));
   const knop=g=>`<button class="pk${MENU[mkies]===g[0]?' act':''}" onclick="menuSet(${mkies},'${g[0].replace(/'/g,"\\'")}')">${esc(g[0])}</button>`;
   pick=`<div id="spel" onclick="if(event.target===this){mkies=null;render()}"><div class="card" style="max-width:640px;text-align:left"><h2>${DAGN[mkies]}: kies een gerecht</h2><div class="pks">${pas.map(knop).join('')}</div><h2 style="margin-top:12px">Andere gerechten</h2><div class="pks">${rest.map(knop).join('')}</div><div style="display:flex;gap:6px;margin-top:12px"><input id="meigen" placeholder="Eigen gerecht typen…" style="flex:1"><button onclick="menuEigen(${mkies})">OK</button></div><button style="margin-top:8px;font-size:16px" onclick="mkies=null;render()">Sluiten</button></div></div>`}
- return `<div class="een mn"><div class="kol"><div class="card"><h2>🍽️ Weekmenu <button class="dob" onclick="menuDob()">🎲 Verras me</button></h2>${rijen}<small>Tik op een dag om te kiezen. Ma t/m wo 4 personen, za en zo alleen in oneven weken 4, anders 2. Maandag, dinsdag en donderdag simpel, woensdag friet, vrijdag makkelijk.</small></div></div><div class="kol"><div class="card bl"><h2>🛒 Boodschappen voor de week <small>${open} te halen · week ${isoWeek(new Date())} (${isoWeek(new Date())%2?'oneven':'even'})</small></h2><div class="bds">${items}</div><div class="bacties"><button onclick="lijstKopieer()">📋 Kopieer lijst</button> <a class="ahk" href="https://www.ah.nl/producten" target="_blank" rel="noopener">Open ah.nl</a> <span>${lijstMsg}</span></div></div></div></div>${pick}`};
+ return `<div class="een mn"><div class="kol"><div class="card"><h2>🍽️ Weekmenu <button class="dob" onclick="menuDob()">🎲 Verras me</button></h2>${rijen}<small>Tik op een dag om te kiezen. Ma t/m wo 4 personen, za en zo alleen in oneven weken 4, anders 3. Maandag, dinsdag en donderdag simpel, woensdag friet, vrijdag makkelijk.</small></div></div><div class="kol"><div class="card bl"><h2>🛒 Boodschappen voor de week <small>${open} te halen · week ${isoWeek(new Date())} (${isoWeek(new Date())%2?'oneven':'even'})</small></h2><div class="bds">${items}</div><div class="bacties"><button onclick="lijstKopieer()">📋 Kopieer lijst</button> <a class="ahk" href="https://www.ah.nl/producten" target="_blank" rel="noopener">Open ah.nl</a> <span>${lijstMsg}</span></div></div></div></div>${pick}`};
 
 const weekmenu=()=>'';
 const vanavond=()=>{const i=new Date().getDay();return card('Vanavond eten',`<div class="eten2"><div class="et"><h3>${esc(CFG.eten[i]||'')}</h3><div class="meta"><span>🕕 ${esc(CFG.etenTijd)}</span><span>👥 ${persDag(i)} personen</span></div></div>${thumb(i,116,true)}</div>`)};
