@@ -52,6 +52,7 @@ nav button{padding:12px 9px}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.ctl button{width:44px;height:44px;padding:0}.ctl .pp{background:#1ed760;color:#06210f;width:48px;height:48px;font-size:20px}.ctl input{flex:1;min-width:100px;accent-color:#1ed760}
 .vol{display:flex;align-items:center;gap:8px;margin-top:10px}.vol button{width:40px;height:40px;padding:0;font-size:18px}.vol input{flex:1;min-width:100px;accent-color:#1ed760}.vp{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .lijsten{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.lijsten button{padding:7px 11px;border-radius:99px;background:#ffffff14;border:1px solid #1ed76066;font-size:13px;font-weight:600}.een .lijsten{margin-top:6px;gap:4px}.een .lijsten button{padding:4px 8px;font-size:11px}
+.kr2{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;font-size:inherit;line-height:1;vertical-align:middle;box-shadow:0 0 0 2px #ffffff33}
 .spk{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}.spk button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:74px;padding:8px 6px;font-size:12px;line-height:1.2;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;color:#aab4c8}.spk button svg{display:block}.spk button.act{color:#1ed760;border-color:#1ed76080;background:#1ed76024}.spk button.spelend svg{animation:spkb 1s ease-in-out infinite}.spk button span{color:#e8ecf5;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@keyframes spkb{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.spk button.spelend svg{animation:none}}
 .weer .nu{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.wi{font-size:44px;line-height:1}.wmeta{margin-left:auto;display:grid;gap:4px;text-align:right}
 .dagen{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;text-align:center}.dagen div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;background:#ffffff0d}.dagen .wi{font-size:28px}.dagen b{font-size:18px}.rain{color:#7fd4ff}
@@ -140,7 +141,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 10:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 10:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -574,12 +575,12 @@ async function zwemLaad(){
   zwMsg='Zwemscore ophalen…';
   if(typeof M!=='undefined'&&M){zwMsg='Niet beschikbaar in de Claude-preview, wel op de tablet via de Homey-app.';return}
   if(!auth.key){zwMsg='Geen Homey API-sleutel ingevuld (tabblad Huis).';return}
-  let t,fe;for(const p of ['flowtoken/flowtoken/','flowtoken/flowtoken','flow/flowtoken/','flow/flowtoken']){try{t=await api(p);if(t)break}catch(e){fe=e}}if(!t)throw fe||new Error('geen tokens');
-  const l=Array.isArray(t)?t:Object.values(t);
-  const tk=l.find(x=>/Raff_Zwemscore_JSON$/i.test(x.id||'')||x.title==='Raff_Zwemscore_JSON');
-  if(!tk){zwMsg='Tag Raff_Zwemscore_JSON niet gevonden. Start het script Raff_zwemscore_Engine één keer.';return}
-  if(!tk.value){zwMsg='Tag is leeg. Start het script Raff_zwemscore_Engine en kijk of het een fout geeft.';return}
-  const d=typeof tk.value==='string'?JSON.parse(tk.value):tk.value;
+  let raw=null;try{const lv=await api('logic/variable/');const q=(Array.isArray(lv)?lv:Object.values(lv)).find(x=>x.name==='DP_Raff_Zwemscore');if(q&&q.value)raw=q.value}catch(e){}
+  if(!raw){let t,fe;for(const p of ['flowtoken/flowtoken/','flowtoken/flowtoken','flow/flowtoken/','flow/flowtoken']){try{t=await api(p);if(t)break}catch(e){fe=e}}if(!t)throw fe||new Error('geen tokens');
+   const l=Array.isArray(t)?t:Object.values(t);const tk=l.find(x=>/Raff_Zwemscore_JSON$/i.test(x.id||'')||x.title==='Raff_Zwemscore_JSON');
+   if(tk&&tk.value)raw=tk.value}
+  if(!raw){zwMsg='Geen zwemscore-gegevens gevonden. Start het script Raff_zwemscore_Engine één keer.';return}
+  const d=typeof raw==='string'?JSON.parse(raw):raw;
   const L=(d.lessons||[]).slice(0,2);if(!L.length)return;
   const st={Groen:1,Oranje:2,Rood:3};
   zwLive={badge:d.title||('Badje '+d.level),doelen:L[0].scores.map(x=>x.name),
@@ -587,7 +588,8 @@ async function zwemLaad(){
   zwMsg='';if(tab===5)render();
  }catch(e){zwMsg='Zwemscore ophalen mislukt: '+e.message+(/40[13]/.test(e.message)?' (geef de API-sleutel toestemming voor Flows lezen)':'');if(tab===5)render()}
 }
-const symb=v=>{const k=['','Groen','Oranje','Rood'][v];const u=zwLive&&zwLive.icons&&zwLive.icons[k];return u?`<img class="kr" src="${esc(u)}" alt="${k}" onerror="this.replaceWith(document.createTextNode('${SMILE[v]||'·'}'))">`:(SMILE[v]||'·')};
+const KRK=['','#22c55e','#f59e0b','#ef4444'];
+const symb=v=>{if(!(zwLive&&zwLive.icons)&&v>=1&&v<=3)return `<span class="kr2" style="background:${KRK[v]}">🐊</span>`;const k=['','Groen','Oranje','Rood'][v];const u=zwLive&&zwLive.icons&&zwLive.icons[k];return u?`<img class="kr" src="${esc(u)}" alt="${k}" onerror="this.replaceWith(document.createTextNode('${SMILE[v]||'·'}'))">`:(SMILE[v]||'·')};
 function zwem(){
  const z=zwLive?{...CFG.zwem,badge:zwLive.badge,doelen:zwLive.doelen}:CFG.zwem,c=KIDS[z.kind]||KIDS[0],cols=(zwLive?zwLive.cols:zw.cols).slice(0,2);
  return `<div class="card sec zwem fl" style="--k:${c.kleur}"><div class="sk"><h2>🏊 Raff Zwemscore</h2>${zwLive?`<span class="badge">${esc(z.badge)}</span>`:`<button class="badge" onclick="zwNieuw()" title="Nieuwe meting toevoegen">${esc(z.badge)} · ＋</button>`}</div>
