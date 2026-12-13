@@ -162,7 +162,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 22:00</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 10:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -845,9 +845,10 @@ const energie=()=>{
 
 let hsub=0,HL=null;
 async function hlLaad(){try{if(typeof M!=='undefined'&&M)return;if(!auth.key)return;const g=async p=>{try{return await api(p)}catch(e){return null}};
- const [sy,fl,ap]=await Promise.all([g('system/'),g('flow/flow/'),g('apps/app/')]);
+ const [sy,fl,ap,lv]=await Promise.all([g('system/'),g('flow/flow/'),g('apps/app/'),g('logic/variable/')]);
+ const lvs=lv?(Array.isArray(lv)?lv:Object.values(lv)):[],gv=n=>{const q=lvs.find(x=>x.name===n);return q&&q.value!=null?String(q.value):''};
  const n=o=>o?(Array.isArray(o)?o.length:Object.keys(o).length):null;
- HL={sy:sy||{},fl:n(fl),ap:n(ap),apps:ap?(Array.isArray(ap)?ap:Object.values(ap)):[]};render()}catch(e){}}
+ HL={sy:sy||{},fl:n(fl),ap:n(ap),apps:ap?(Array.isArray(ap)?ap:Object.values(ap)):[],un:{wan:gv('Dashboard_Unifi_Wan'),lst:gv('Dashboard_Unifi_Laatste')}};render()}catch(e){}}
 const upT=s=>{s=Number(s);if(!s)return '–';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600);return d?d+' d '+h+' u':h+' u '+Math.floor(s%3600/60)+' min'};
 const homelab=()=>{
  const all=Object.values(dev),sy=(HL&&HL.sy)||{},off=all.filter(d=>d.available===false),apps=(HL&&HL.apps)||[],bad=apps.filter(a=>(a.state&&!/running|started|ok/i.test(a.state))||a.crashed);
@@ -858,11 +859,17 @@ const homelab=()=>{
  const tiles=tile('📟','Apparaten',all.length,off.length?off.length+' offline':'alles bereikbaar',off.length?'#ffb15c':'')+tile('🔋','Batterijen',B.length,laag.length?laag.length+' onder 25%':'alles goed',laag.length?'#ffb15c':'')+tile('🧩','Apps',HL&&HL.ap!=null?HL.ap:'–',bad.length?bad.length+' met probleem':'geen problemen',bad.length?'#ff7a5c':'')+tile('🏠','Zones',Object.keys(zones).length,'in Homey');
  const bat=B.slice(0,8).map(d=>{const p=val(d,'measure_battery'),c=p<10?'#ff7a5c':p<25?'#f5b94a':'#35d49a';return `<div class="hlb"><span class="hln">${esc(d.name)}</span><i><u style="width:${Math.max(3,p)}%;background:${c}"></u></i><b>${p}%</b><small>${p<10?'nu vervangen':p<25?'binnenkort':''}</small></div>`}).join('')||'<small>Geen batterijapparaten.</small>';
  const aand=off.slice(0,5).map(d=>`<div class="hlb"><span class="hln">📡 ${esc(d.name)}</span><small>offline</small></div>`).join('')+bad.slice(0,4).map(a=>`<div class="hlb"><span class="hln">🧩 ${esc(a.name||a.id)}</span><small>${esc(a.state||'fout')}</small></div>`).join('')||'<div class="hlb"><span class="hln">✅ Alles werkt</span></div>';
+ const unifi=()=>{const u=(HL&&HL.un)||{},pw=(u.wan||'').split('|').map(x=>x.trim()),pl=(u.lst||'').split('|').map(x=>x.trim());
+  if(!live&&!u.wan)return '<div class="hlb"><span class="hln">🌐 Internet</span><small>voorbeeld</small></div>';
+  const st=pw[0],kl=st==='online'?'#35d49a':st==='offline'?'#ff7a5c':'#9aa4b2',tx=st==='online'?'Online':st==='offline'?'Offline':'Nog geen melding';
+  const sinds=pw[1]?'sinds '+esc(pw[1])+' '+esc(pw[2]||''):'wacht op eerste gebeurtenis';
+  const lc=pl[0]&&pl[1]?`<div class="hlb"><span class="hln">📶 ${esc(pl[0])}</span><small>${esc(pl[1])}${pl[2]?' op '+esc(pl[2]):''} · ${esc(pl[3]||'')}</small></div>`:'<div class="hlb"><span class="hln">📶 Laatste apparaat</span><small>nog geen melding</small></div>';
+  return `<div class="hlb"><span class="hln">🌐 Internet</span><b style="color:${kl}">${tx}</b><small>${sinds}</small></div>${lc}`};
  const koppel=(t,w)=>`<div class="hlk"><b>${t}</b><small>${w}</small></div>`;
  return `<div class="een hh hlx"><div class="hlban ${ok?'ok':'let'}"><span class="hli">${ok?'🟢':'🟠'}</span><div><b>${ok?'Homey is gezond':prob+' aandachtspunt'+(prob>1?'en':'')}</b><small>${esc(sub)}</small></div></div>
  <div class="hlts">${tiles}</div>
  <div class="hlr"><div class="card"><h2>Batterijen <small>${laag.length} van ${B.length} onder 25%</small></h2>${bat}</div><div class="card"><h2>Aandacht</h2>${aand}</div></div>
- <div class="hlr"><div class="card"><h2>🌐 UniFi · netwerk en internet</h2>${koppel('Nog niet gekoppeld','Straks: internetsnelheid, aantal apparaten op wifi, offline apparaten.')}</div></div></div>`};
+ <div class="hlr"><div class="card"><h2>🌐 UniFi · netwerk en internet</h2>${unifi()}</div></div></div>`};
 const HTABS=[[0,'Overzicht'],[1,'Kamers'],[2,'Energie'],[3,'HomeLab']];
 function huisWrap(){const x=hsub,c=x===0?huis():x===1?kamers():x===2?energie():homelab();
  return `<div class="hwrap"><div class="hpil">${HTABS.map(([i,n])=>`<button class="${i===x?'act':''}" onclick="hsub=${i};if(${i}===3)hlLaad();if(${i}===2)enLaad();render()">${n}</button>`).join('')}</div><div class="hbody">${c}</div></div>`}
