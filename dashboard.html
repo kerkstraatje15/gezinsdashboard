@@ -139,7 +139,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" style="position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45">versie 13-12 08:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 08:15</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -450,10 +450,13 @@ function dagVraag(i){
  return {...g,groep};
 }
 function spreekBrowser(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.9;const v=speechSynthesis.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-let hyId={},spN=0;
+let hyId={},spN=0,toastT=0;
+function toast(m,ms=9000){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;max-width:80vw;padding:10px 18px;border-radius:14px;background:#1d2456;border:1px solid #ffcf3a;color:#fff;font:14px system-ui;box-shadow:0 4px 20px #000a;text-align:center';document.body.appendChild(e)}
+ e.textContent=m;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{e.style.display='none'},ms)}
+function diag(){toast('Sleutel: '+(auth&&auth.key?'ja':'nee')+' · Homey-variabelen gelezen: '+Object.keys(hy).filter(k=>k[0]!=='_').length+' · Dashboard_Spreek: '+(hyId['Dashboard_Spreek']?'gevonden':'niet gevonden')+(hyMsg?' · '+hyMsg:'')+(zwMsg?' · zwem: '+zwMsg:''),15000)}
 async function spreek(t){
  const id=hyId['Dashboard_Spreek'];
- const meld=(m,ms)=>{const e=$('status');if(!e)return;e.textContent=m;clearTimeout(meld.t);meld.t=setTimeout(()=>{if(e.textContent===m)e.textContent=''},ms)};
+ const meld=toast;
  if(!hyOn()){meld('Keuken-speaker: geen API-sleutel ingevuld (tabblad Huis). Ik gebruik de tablet zelf.',12000);spreekBrowser(t);return}
  if(!id){meld('Keuken-speaker: variabele Dashboard_Spreek niet gevonden of niet leesbaar'+(hyMsg?' ('+hyMsg+')':'')+'. Ik gebruik de tablet zelf.',12000);spreekBrowser(t);return}
  let v=String(t).replace(/[.]+$/,'')+'.'.repeat(1+(spN++%3));if(v===hy['Dashboard_Spreek'])v+='.';
