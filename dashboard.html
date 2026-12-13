@@ -220,9 +220,22 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .een .agl{padding:6px 14px!important}.een .agl h2{margin:0 0 2px}.een .agl .row{padding:2px 0;font-size:13px}.een .vbc{display:flex;flex-direction:column;justify-content:flex-start!important;padding:8px 12px!important;flex:none!important;min-height:auto!important}.een .vbc>*{flex:none}.een .vbc .tegel{padding:4px 8px}.een .vbc .zelf{margin-top:4px}.een .kol>.card:has(.sc){padding:6px 10px}.een .sc button{padding:3px 2px}.een .sc button span{font-size:18px}.een .thm{margin-bottom:5px!important}.een .thm div{padding:2px 10px}.een .vbc .tegel{padding:6px 8px}.een .kol.kl{gap:6px}.een .kl .vsm .et h3{margin:0!important}
 .een.wpg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpg .kol>.card{overflow:hidden}.wpg .rimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.wpg .rimg img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}.wpg .rb2{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0}.wpg .rb2 i{flex:1;background:#4aa8ff;border-radius:3px 3px 0 0;min-height:3px}.wpg .rl{display:flex;justify-content:space-between;font-size:11px;opacity:.6}
 .hlr.hl2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+
+.een.wk3{grid-template-columns:repeat(3,minmax(0,1fr))}.wk3 .kol{overflow-y:auto;scrollbar-width:none}.wk3 .kol::-webkit-scrollbar{display:none}
+.wk3 .kol>.card{padding:10px 12px;flex:none}.wk3 h2{margin:0 0 6px;font-size:13px}
+.wk3 .wkn{display:flex;align-items:center;gap:12px}.wk3 .wkn .wki{font-size:46px;line-height:1}.wk3 .wkn b{font-size:44px;line-height:1;font-weight:800}.wk3 .wkn small{display:block;opacity:.75}
+.wk3 .wkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wk3 .wkg.g2{grid-template-columns:repeat(2,1fr)}.wk3 .wkg.g4{grid-template-columns:repeat(4,1fr)}
+.wk3 .wkt{background:#ffffff0d;border:1px solid #ffffff14;border-radius:12px;padding:6px 8px;min-width:0}.wk3 .wkt span{display:block;font-size:11px;opacity:.65;white-space:nowrap}.wk3 .wkt b{font-size:18px;font-weight:700;white-space:nowrap}.wk3 .wkt small{font-size:11px;opacity:.65;margin-left:2px}
+.wk3 .wkc{display:flex;gap:10px;align-items:center}.wk3 .wkc svg{width:92px;height:92px;flex:none}
+.wk3 table{width:100%;border-collapse:collapse;font-size:12px}.wk3 td,.wk3 th{padding:3px 2px;text-align:center;white-space:nowrap}.wk3 th{font-weight:500;opacity:.55;font-size:11px}.wk3 td:first-child{text-align:left;font-weight:600}
+.wk3 .wku{display:flex;gap:2px;align-items:flex-end}.wk3 .wku>div{flex:1;text-align:center;font-size:10px;min-width:0}.wk3 .wku .br{height:34px;display:flex;align-items:flex-end;justify-content:center}.wk3 .wku .br i{display:block;width:70%;background:#4aa8ff;border-radius:3px 3px 0 0;min-height:2px}.wk3 .wku b{display:block;font-size:12px}
+.wk3 .wkr{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;gap:8px}.wk3 .wkr span:last-child{opacity:.85;white-space:nowrap}
+.wk3 .wkw{font-size:13px}.wk3 .wkw.ok{color:#35d49a}.wk3 .wkw.let{color:#ffb15c}
+.wk3 .rimg{height:130px;flex:none;margin-top:4px}.wk3 .rb2{height:46px}
+.wk3 td,.wk3 th{padding:1px 2px!important;line-height:1.15}.wk3 td:nth-child(2){font-size:15px}.wk3 .wku .br{height:24px!important}.wk3 .wkc svg{width:72px!important;height:72px!important}.wk3 .wkn .wki{font-size:38px}.wk3 .wkn b{font-size:36px}.wk3 .kol{gap:8px}.wk3 .wkt{padding:4px 7px}.wk3 .wkt b{font-size:16px}.wk3 .rimg{height:90px!important}.wk3 .rb2{height:30px!important}.wk3 .wkr{padding:1px 0}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 19:00</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 19:35</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1240,7 +1253,7 @@ function render(){
  const hue=list('measure_temperature').find(d=>/outdoor|buiten/i.test(d.name)), knmi=find('current_temp');
  const o=hue?val(hue,'measure_temperature'):knmi?val(knmi,'current_temp'):wx;
  $('out').textContent=o!=null?nl(o)+'°':'–';
- $('nav').innerHTML=NAV.map(([i,ic,nm])=>`<button class="${(i===tab||(i===-1&&(tab===6||tab===7||tab===8)))?'act':''}" onclick="${i===-1?'meer=!meer;render()':'meer=false;tab='+i+';if(tab===5){zwemLaad();hyLaad()}render()'}"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')+(meer?`<div class="meer">${[[6,'🍽️','Menu'],[7,'🎵','Muziek'],[8,'🌦️','Weer']].map(([i,ic,nm])=>`<button class="${i===tab?'act':''}" onclick="meer=false;tab=${i};if(${i}===7)spoOpen();if(${i}===8)regenLaad();render()"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')}</div>`:'');
+ $('nav').innerHTML=NAV.map(([i,ic,nm])=>`<button class="${(i===tab||(i===-1&&(tab===6||tab===7||tab===8)))?'act':''}" onclick="${i===-1?'meer=!meer;render()':'meer=false;tab='+i+';if(tab===5){zwemLaad();hyLaad()}render()'}"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')+(meer?`<div class="meer">${[[6,'🍽️','Menu'],[7,'🎵','Muziek'],[8,'🌦️','Weer']].map(([i,ic,nm])=>`<button class="${i===tab?'act':''}" onclick="meer=false;tab=${i};if(${i}===7)spoOpen();if(${i}===8){regenLaad();omLaad()}render()"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')}</div>`:'');
  document.body.classList.toggle('een',tab===0||tab===5||tab===1||tab===6||tab===4||tab===7||tab===8);document.body.classList.toggle('kidsmode',tab===5);
  $('main').innerHTML=view();
  syncAft();wrUpdate();
@@ -1312,11 +1325,54 @@ function regenIn(){
 const regen=()=>`<div class="card">${regenIn()}</div>`;
 function weerRegen(){const w=weer();return w?w.replace(/<\/div>$/,regenIn()+'</div>'):regen()}
 
+
+// ===== uitgebreid weer =====
+let OMW=null;
+async function omLaad(){try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${CFG.lat}&longitude=${CFG.lon}&current=uv_index,cloud_cover,wind_gusts_10m,surface_pressure,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m&daily=uv_index_max,sunshine_duration,daylight_duration&forecast_hours=24&timezone=Europe%2FAmsterdam&wind_speed_unit=kmh`;const j=await(await fetch(u)).json();if(j&&j.current){OMW=j;if(tab===8)render()}}catch(e){}}
+setInterval(omLaad,900000);setTimeout(omLaad,4000);
+const bftN=k=>['Windstil','Zeer zwak','Zwak','Matig','Matig','Vrij krachtig','Krachtig','Hard','Stormachtig','Storm','Zware storm','Zeer zware storm','Orkaan'][Math.max(0,Math.min(12,Math.round(k||0)))];
+const uvN=u=>u==null?'':u<3?'laag':u<6?'matig':u<8?'hoog':'zeer hoog';
 function weerPagina(){
- let tx='Regendata laden…',bars='',lab='';
- if(RG&&RG.length){const eerste=RG.filter(x=>x.v>=40)[0];tx=!eerste?'<b>Droog</b> de komende 2 uur':RG[0].v>=40?'<b>Het regent</b> nu':`<b>Regen vanaf ${eerste.t}</b>`;
-  bars=`<div class="rb2">${RG.slice(0,24).map(x=>`<i title="${esc(x.t)}" style="height:${Math.max(5,Math.min(100,x.v/2.2))}%;opacity:${x.v>=40?1:.3}"></i>`).join('')}</div><div class="rl"><span>${esc(RG[0].t)}</span><span>${esc(RG[Math.min(11,RG.length-1)].t)}</span><span>${esc(RG[Math.min(23,RG.length-1)].t)}</span></div>`}
- return `<div class="een wpg"><div class="kol">${weer().replace('class="card ','class="card fl wr ')||card('Weer','<p>Geen weerdata.</p>')}</div><div class="kol"><div class="card fl" style="justify-content:flex-start"><h2>🌧️ Buienradar</h2><p style="margin:0">${tx}</p>${bars}<div class="rimg" onclick="rrOpen()"><img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=500&h=500&t=${Math.floor(Date.now()/300000)}" onerror="this.outerHTML='<small>Radar niet beschikbaar</small>'"></div></div></div></div>`}
+ const k=find('current_temp');
+ const g=c=>k?val(k,c):null,n=(v,d=1)=>v==null?'–':nl(v,d);
+ const tl=(l,v,s)=>`<div class="wkt"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+ const om=OMW&&OMW.current||{},oh=OMW&&OMW.hourly||null,od=OMW&&OMW.daily||null;
+ // sensoren buiten / binnen
+ const T=list('measure_temperature');
+ const isBuiten=d=>/outdoor|buiten/i.test(d.name)||secEufy(d);
+ const bu=T.filter(isBuiten),bi=T.filter(d=>!isBuiten(d));
+ const lux=(Object.values(dev).find(d=>/outdoor|buiten/i.test(d.name)&&val(d,'measure_luminance')!=null)||{});
+ const luxV=lux.id?val(lux,'measure_luminance'):null;
+ const dg=g('wind_direction_degrees')||0;
+ const compass=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffffff08" stroke="#ffffff30" stroke-width="2"/><g fill="#ffffffaa" font-size="11" text-anchor="middle"><text x="50" y="16">N</text><text x="86" y="54">O</text><text x="50" y="92">Z</text><text x="14" y="54">W</text></g><g transform="rotate(${dg+180} 50 50)"><path d="M50 22 L58 56 L50 50 L42 56 Z" fill="#4aa8ff" stroke="#bfe0ff" stroke-width="1.5"/></g><text x="50" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n(g('wind_force'),0)}</text></svg>`;
+ // zon
+ const dl=od&&od.daylight_duration?od.daylight_duration[0]/3600:null,zu=od&&od.sunshine_duration?od.sunshine_duration[0]/3600:null;
+ const su=g('sun_up'),sd=g('sun_down');
+ const nm=i=>{const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString('nl-NL',{weekday:'short'})};
+ const dagen=['today','tomorrow','day_after_tomorrow','day4','day5'];
+ const tab5=dagen.map((p,i)=>`<tr><td>${i===0?'Vandaag':i===1?'Morgen':nm(i)}</td><td>${WI(g('expected_'+p+'_image'),g('expected_'+p+'_recap'))}</td><td><b>${n(g('expected_'+p+'_max_temp'),0)}°</b> <small style="opacity:.6">${n(g('expected_'+p+'_min_temp'),0)}°</small></td><td style="color:#7cc4ff">${n(g('expected_'+p+'_precipitation'),0)}%</td><td>${n(g('expected_'+p+'_wind_force'),0)} ${esc(g('expected_'+p+'_wind_direction')||'')}</td><td style="color:#f2c230">${n(g('expected_'+p+'_sunshine'),0)}%</td></tr>`).join('');
+ // uur-voor-uur
+ let uur='<small style="opacity:.6">Uurverwachting laden…</small>';
+ if(oh&&oh.time){const mx=Math.max(...oh.temperature_2m.slice(0,12)),mn=Math.min(...oh.temperature_2m.slice(0,12));
+  uur=`<div class="wku">${oh.time.slice(0,12).map((t,i)=>`<div><b>${n(oh.temperature_2m[i],0)}°</b><div class="br"><i style="height:${Math.max(4,oh.precipitation_probability[i]*.34)}px" title="${oh.precipitation_probability[i]}%"></i></div>${oh.precipitation_probability[i]}%<br><span style="opacity:.6">${t.slice(11,13)}u</span><br><span style="opacity:.6">${n(oh.wind_speed_10m[i],0)}</span></div>`).join('')}</div><div style="font-size:10px;opacity:.5;margin-top:2px">temperatuur · kans op regen · uur · wind km/u (komende 12 uur, min ${n(mn,0)}° max ${n(mx,0)}°)</div>`}
+ // regen
+ let rtx='Regendata laden…',bars='';
+ if(RG&&RG.length){const e=RG.filter(x=>x.v>=40)[0];rtx=!e?'<b>Droog</b> komende 2 uur':RG[0].v>=40?'<b>Het regent</b> nu':`<b>Regen vanaf ${e.t}</b>`;bars=`<div class="rb2">${RG.slice(0,24).map(x=>`<i style="height:${Math.max(5,Math.min(100,x.v/2.2))}%;opacity:${x.v>=40?1:.3}"></i>`).join('')}</div>`}
+ const alarm=g('current_weather_alarm'),warn=alarm&&alarm!=='Code groen'&&alarm!=='Geen alarm';
+ const bin=bi.slice(0,8).map(d=>`<div class="wkr"><span>${esc(zones[d.zone]?.name||d.name)}</span><span>${n(val(d,'measure_temperature'))}°${val(d,'measure_humidity')!=null?' · '+n(val(d,'measure_humidity'),0)+'%':''}</span></div>`).join('');
+ const bui=bu.map(d=>`<div class="wkr"><span>${esc(d.name)}</span><span>${n(val(d,'measure_temperature'))}°</span></div>`).join('');
+ const knm=k?'':'<p>Geen KNMI-weerdata gevonden in Homey.</p>';
+ return `<div class="een wk3">
+ <div class="kol"><div class="card"><h2>Nu in ${esc(g('city')||'je buurt')}</h2>${knm}<div class="wkn"><span class="wki">${WI(g('image'),g('recap'))}</span><div><b>${n(g('current_temp'))}°</b><small>${esc(g('recap')||'')} · voelt als ${n(g('feel_temp'))}°</small></div></div>
+  <div class="wkg g2" style="margin-top:8px">${tl('🌡️ Min / max vandaag',n(g('expected_today_min_temp'),0)+'° / '+n(g('expected_today_max_temp'),0)+'°')}${tl('💧 Dauwpunt',n(g('dew_point'))+'°')}</div></div>
+  <div class="card"><h2>Wind</h2><div class="wkc">${compass}<div class="wkg g2" style="flex:1">${tl('Kracht',n(g('wind_force'),0)+' Bft','',)}${tl('Richting',esc(g('wind_direction')||'–'),n(g('wind_direction_degrees'),0)+'°')}${tl('Snelheid',n(g('wind_speed_k_m_h'),0),'km/u')}${tl('Vlagen',om.wind_gusts_10m!=null?n(om.wind_gusts_10m,0):'–','km/u')}</div></div><small style="opacity:.6">${bftN(g('wind_force'))} · ${n(g('wind_speed_m_s'))} m/s · ${n(g('wind_speed_knots'),0)} knopen</small></div>
+  <div class="card"><h2>Lucht</h2><div class="wkg">${tl('Luchtdruk',n(g('air_pressure'),0),'hPa')}${tl('Luchtvocht',n(g('humidity'),0),'%')}${tl('Zicht',g('sight')!=null?n(g('sight')/1000,1):'–','km')}${tl('Bewolking',om.cloud_cover!=null?n(om.cloud_cover,0):'–','%')}${tl('UV-index',om.uv_index!=null?n(om.uv_index,1):'–',uvN(om.uv_index))}${tl('Neerslag nu',om.precipitation!=null?n(om.precipitation):'–','mm')}</div></div></div>
+ <div class="kol"><div class="card"><h2>Verwachting 5 dagen</h2><table><tr><th></th><th></th><th>Max/min</th><th>Regen</th><th>Wind</th><th>Zon</th></tr>${tab5}</table></div>
+  <div class="card"><h2>Komende uren</h2>${uur}</div>
+  <div class="card"><h2>Zon en licht</h2><div class="wkg">${tl('🌅 Opkomst',esc(su||'–'))}${tl('🌇 Ondergang',esc(sd||'–'))}${tl('☀️ Zonkracht',g('gr_sun')!=null?n(g('gr_sun'),0):'–','W/m²')}${tl('💡 Daglicht buiten',luxV!=null?n(luxV,0):'–','lux')}${tl('Daglengte',dl!=null?n(dl,1):'–','uur')}${tl('Zonuren vandaag',zu!=null?n(zu,1):'–','uur')}</div></div></div>
+ <div class="kol"><div class="card"><h2>🌧️ Buienradar</h2><p style="margin:0">${rtx}</p>${bars}<div class="rimg" onclick="rrOpen()"><img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=500&h=500&t=${Math.floor(Date.now()/300000)}" onerror="this.outerHTML='<small>Radar niet beschikbaar</small>'"></div></div>
+  <div class="card"><h2>Waarschuwingen</h2><div class="wkw ${warn?'let':'ok'}">${warn?'⚠️ '+esc(g('current_weather_title')||alarm):'✅ '+esc(g('current_weather_title')||'Geen waarschuwingen')}</div>${g('next_weather_alarm')&&g('next_weather_alarm')!=='Nog onbekend'?`<small style="opacity:.7">Volgende: ${esc(g('next_weather_alarm'))}</small>`:''}</div>
+  <div class="card"><h2>Gemeten bij jou thuis</h2>${bui?`<small style="opacity:.55">Buiten</small>${bui}`:''}${bin?`<small style="opacity:.55">Binnen</small>${bin}`:''}${!bui&&!bin?'<small>Geen temperatuursensoren gevonden</small>':''}</div></div></div>`}
 function rrOpen(){const e=document.getElementById('rrp');e.innerHTML=`<img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=700&h=700&t=${Date.now()}">`;e.classList.add('aan')}
 
 // ===== security (Eufy) =====
