@@ -449,7 +449,18 @@ function dagVraag(i){
  const g=T[(dagnr+i*3)%T.length]();
  return {...g,groep};
 }
-function spreek(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.9;const v=speechSynthesis.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function spreekBrowser(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.9;const v=speechSynthesis.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let hyId={},spN=0;
+async function spreek(t){
+ const id=hyId['Dashboard_Spreek'];
+ if(!(hyOn()&&id)){spreekBrowser(t);return}
+ let v=String(t).replace(/[.]+$/,'')+'.'.repeat(1+(spN++%3));if(v===hy['Dashboard_Spreek'])v+='.';
+ try{
+  try{await api('logic/variable/'+id,{method:'PUT',body:JSON.stringify({variable:{value:v}})})}
+  catch(e){await api('logic/variable/'+id,{method:'PUT',body:JSON.stringify({value:v})})}
+  hy['Dashboard_Spreek']=v;
+ }catch(e){hyMsg='Spreken op de keuken mislukt: '+e.message;spreekBrowser(t)}
+}
 function leesVraag(i){const v=dagVraag(i);spreek(v.say+' '+v.o.map(x=>v.fmt(x).replace('€','')+(v.fmt(x)[0]==='€'?' euro':'')).join(', of ').replace(/(\d\d):(\d\d)/g,'$1 uur $2'))}
 let vpop=null,vpopT=0;
 function toonPop(p,ms){vpop=p;clearTimeout(vpopT);vpopT=setTimeout(()=>{vpop=null;render()},ms)}
@@ -475,7 +486,7 @@ async function hyLaad(){
  if(!hyOn())return;
  try{
   const t=await api('logic/variable/');const o={};
-  for(const v of (Array.isArray(t)?t:Object.values(t)))o[v.name]=v.value;
+  for(const v of (Array.isArray(t)?t:Object.values(t))){o[v.name]=v.value;hyId[v.name]=v.id}
   hy=o;hy._ok=Object.keys(o).some(n=>n.startsWith('DP3_Kids_'));hyMsg=hy._ok?'':'Geen DP3_Kids-variabelen gevonden op deze Homey.';
  }catch(e){hy={};hyMsg='Goedkeuring niet gekoppeld: '+e.message+(/40[13]/.test(e.message)?' (geef de API-sleutel toestemming voor Logic lezen en Flows starten)':'')}
  if(tab===5)render();
