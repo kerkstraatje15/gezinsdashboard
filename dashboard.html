@@ -140,7 +140,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 09:50</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 10:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -310,13 +310,19 @@ async function lijst(n){const l=LIJSTEN[n];
  try{await api('flow/flow/'+l[2]+'/trigger',{method:'POST',body:'{}'});toast('Keuken: '+l[1]+' wordt gestart ♪',5000);setTimeout(()=>{try{load()}catch(e){}},4000)}
  catch(e){toast('Muziek starten mislukt: '+e.message+(/40[13]/.test(e.message)?' (API-sleutel mag geen flows starten)':''),12000)}
 }
+const hoesC={};
+function hoesUrl(d){let u=null;const z=(o,dp)=>{if(!o||dp>3||u)return;if(typeof o==='string')return;for(const k in o){const v=o[k];if(/album.?art|artwork|cover/i.test(k)){if(typeof v==='string'&&v){u=v;return}if(v&&typeof v==='object'){const c=v.url||v.medium||v.large||v.small||v.href;if(typeof c==='string'&&c){u=c;return}}}else if(v&&typeof v==='object'&&!Array.isArray(v))z(v,dp+1)}};z(d,0);return u}
+function hoesSrc(u){if(!u)return '';if(/^(https?:|data:|blob:)/.test(u)&&!u.startsWith((auth&&auth.url)||'\u0000'))return u;
+ if(hoesC[u]!==undefined)return hoesC[u]||'';hoesC[u]='';
+ if(!auth||!auth.key)return '';
+ fetch((u.startsWith('/')?auth.url:'')+u,{headers:{Authorization:'Bearer '+auth.key}}).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{hoesC[u]=URL.createObjectURL(b);render()}).catch(()=>{});return ''}
 function muziek(){
  const l=Object.values(dev).filter(d=>(d.virtualClass||d.class)==='speaker'&&d.capabilitiesObj?.speaker_playing);
  if(!l.length)return '';
  l.sort((a,b)=>(!!val(b,'speaker_playing'))-(!!val(a,'speaker_playing')));
  const d=l.find(x=>x.id===spk)||l[0],play=!!val(d,'speaker_playing'),tr=val(d,'speaker_track')||'Niets aan het spelen',ar=val(d,'speaker_artist')||'',vol=val(d,'volume_set');
  const naam=x=>esc(zones[x.zone]?.name||x.name);
- return `<div class="card muziek"><div class="cover">♪</div><div class="mt"><small>${play?'Speelt nu':'Gepauzeerd'} · ${naam(d)}</small><h3>${esc(tr)}</h3><div>${esc(ar)}</div>
+ return `<div class="card muziek"><div class="cover">${(()=>{const h=hoesSrc(hoesUrl(d));return h?`<img src="${esc(h)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.remove()">`:'♪'})()}</div><div class="mt"><small>${play?'Speelt nu':'Gepauzeerd'} · ${naam(d)}</small><h3>${esc(tr)}</h3><div>${esc(ar)}</div>
  <div class="ctl"><button onclick="media('${d.id}','speaker_prev',true)" aria-label="Vorige">⏮</button><button class="pp" onclick="media('${d.id}','speaker_playing',${!play})" aria-label="${play?'Pauze':'Afspelen'}">${play?'⏸':'▶'}</button><button onclick="media('${d.id}','speaker_next',true)" aria-label="Volgende">⏭</button></div>
  <div class="vol"><button ${d.capabilitiesObj.volume_mute?'':'hidden'} onclick="media('${d.id}','volume_mute',${!val(d,'volume_mute')})" aria-label="Dempen">${val(d,'volume_mute')?'🔇':'🔊'}</button><button ${vol==null?'disabled':''} onclick="media('${d.id}','volume_set',${Math.max(0,Math.round(((vol||0)-.05)*100)/100)})" aria-label="Zachter">−</button><input type="range" min="0" max="1" step="0.01" value="${vol??0}" ${vol==null?'disabled':''} oninput="this.nextElementSibling.textContent=Math.round(this.value*100)+'%'" onchange="media('${d.id}','volume_set',+this.value)" aria-label="Volume"><button ${vol==null?'disabled':''} onclick="media('${d.id}','volume_set',${Math.min(1,Math.round(((vol||0)+.05)*100)/100)})" aria-label="Harder">+</button><span class="vp">${vol==null?'–':Math.round(vol*100)+'%'}</span></div>
  <div class="lijsten">${LIJSTEN.map((x,n)=>`<button onclick="lijst(${n})">${x[0]} ${x[1]}</button>`).join('')}</div>
@@ -463,7 +469,7 @@ function spreekBrowser(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl
 let hyId={},spN=0,toastT=0;
 function toast(m,ms=9000){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;max-width:80vw;padding:10px 18px;border-radius:14px;background:#1d2456;border:1px solid #ffcf3a;color:#fff;font:14px system-ui;box-shadow:0 4px 20px #000a;text-align:center';document.body.appendChild(e)}
  e.textContent=m;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{e.style.display='none'},ms)}
-function diag(){toast('Sleutel: '+(auth&&auth.key?'ja':'nee')+' · Homey-variabelen gelezen: '+Object.keys(hy).filter(k=>k[0]!=='_').length+' · Dashboard_Spreek: '+(hyId['Dashboard_Spreek']?'gevonden':'niet gevonden')+(hyMsg?' · '+hyMsg:'')+(zwMsg?' · zwem: '+zwMsg:''),15000)}
+function diag(){toast('Sleutel: '+(auth&&auth.key?'ja':'nee')+' · Homey-variabelen gelezen: '+Object.keys(hy).filter(k=>k[0]!=='_').length+' · Dashboard_Spreek: '+(hyId['Dashboard_Spreek']?'gevonden':'niet gevonden')+(hyMsg?' · '+hyMsg:'')+(zwMsg?' · zwem: '+zwMsg:'')+' · albumhoes: '+(Object.values(dev).some(x=>x.capabilitiesObj&&x.capabilitiesObj.speaker_playing&&hoesUrl(x))?'gevonden':'niet in Homey-gegevens'),15000)}
 async function spreek(t){
  const id=hyId['Dashboard_Spreek'];
  const meld=toast;
