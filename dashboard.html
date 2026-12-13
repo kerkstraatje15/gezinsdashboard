@@ -396,26 +396,65 @@ const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16
 const rng=seed=>{let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}};
 function dagVraag(i){
  const r=rng(hsh(dag()+i)),pick=a=>a[Math.floor(r()*a.length)];
- let q,a,d=[],fmt=x=>String(x),groep,hint,uitleg,say;
- if(i===0){groep='Groep 7/8';const t=Math.floor(r()*3);
-  if(t===0){const p=pick([40,60,80,100,120,160]),k=pick([10,20,25,50]),kg=p*k/100,w=pick(['schooltas','jas','fiets','spelletje']);q=`Een ${w} kost €${p}. Je krijgt ${k}% korting. Wat betaal je?`;a=p-kg;fmt=x=>'€'+x;d=[p,kg,p+kg,a+5,a-5];
-   hint=`Reken eerst de korting uit: ${k}% van €${p}. Haal die daarna van de prijs af.`;uitleg=`${k}% van €${p} is €${kg}. €${p} min €${kg} is €${a}.`;say=`Een ${w} kost ${p} euro. Je krijgt ${k} procent korting. Wat betaal je?`}
-  else if(t===1){const x=12+Math.floor(r()*8),y=6+Math.floor(r()*4);q=`${x} × ${y} = ?`;a=x*y;d=[a+x,a-y,a+10,a-10,a+y];
-   hint=`Splits het: reken eerst ${x} × 5 en tel daar nog ${x} × ${y-5} bij op.`;uitleg=`${x} × 5 = ${x*5} en ${x} × ${y-5} = ${x*(y-5)}. Samen is dat ${a}.`;say=`${x} keer ${y} is hoeveel?`}
-  else{const m=pick([40,60,80,120,200]),pp=pick([10,25,50]);q=`Wat is ${pp}% van ${m}?`;a=m*pp/100;d=[a*2,a+5,a-5,m-a,a+10];
-   hint=pp===50?'50% is de helft.':pp===25?'25% is een kwart. Deel door 4.':'10% is delen door 10.';uitleg=`${pp}% van ${m} is ${a}. ${pp===50?'De helft van '+m+' is '+a+'.':pp===25?m+' gedeeld door 4 is '+a+'.':m+' gedeeld door 10 is '+a+'.'}`;say=`Wat is ${pp} procent van ${m}?`}}
- else{groep='Groep 1/2';const n=1+Math.floor(r()*6),em=pick(['🍎','🍌','🍓','⭐','🚗','🐟']),wd={'🍎':'appels','🍌':'bananen','🍓':'aardbeien','⭐':'sterren','🚗':'auto’s','🐟':'vissen'}[em];
-  q=`Hoeveel ${em} zie je?<div class="vem">${em.repeat(n)}</div>`;a=n;d=[n+1,n-1,n+2,n-2,n+3];
-  hint='Tel met je vinger, één voor één.';uitleg=`Je ziet ${n} ${wd}. Tel maar mee: ${Array.from({length:n},(_,z)=>z+1).join(', ')}.`;say=`Hoeveel ${wd} zie je?`}
- const o=[a];d.forEach(x=>{if(x>0&&!o.includes(x)&&o.length<4)o.push(x)});let z=a+1;while(o.length<4){if(!o.includes(z))o.push(z);z++}
- o.sort((x,y)=>x-y);return {q,a,o,fmt,groep,hint,uitleg,say};
+ const dagnr=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+ const mk=(a,d,num)=>{let o=[a];for(const x of d)if(!o.includes(x)&&(!num||x>0)&&o.length<4)o.push(x);
+  if(num){let z=a+1;while(o.length<4){if(!o.includes(z))o.push(z);z++}o.sort((p,q)=>p-q)}
+  else for(let n=o.length-1;n>0;n--){const j=Math.floor(r()*(n+1));[o[n],o[j]]=[o[j],o[n]]}
+  return o};
+ const T=[];
+ const num=(onderwerp,q,a,d,say,hint,uitleg,fmt)=>({onderwerp,q,a,o:mk(a,d,true),say,hint,uitleg,fmt:fmt||(x=>String(x))});
+ const txt=(onderwerp,q,a,d,say,hint,uitleg)=>({onderwerp,q,a,o:mk(a,d,false),say,hint,uitleg,fmt:x=>String(x)});
+ let groep;
+ if(i===0){groep='Groep 7/8';
+  T.push(()=>{const p=pick([40,60,80,100,120,160]),k=pick([10,20,25,50]),kg=p*k/100,w=pick(['schooltas','jas','fiets','spelletje']),a=p-kg;
+   return num('Procenten',`Een ${w} kost €${p}. Je krijgt ${k}% korting. Wat betaal je?`,a,[p,kg,p+kg,a+5,a-5],`Een ${w} kost ${p} euro. Je krijgt ${k} procent korting. Wat betaal je?`,`Reken eerst de korting uit: ${k}% van €${p}. Haal die daarna van de prijs af.`,`${k}% van €${p} is €${kg}. €${p} min €${kg} is €${a}.`,x=>'€'+x)});
+  T.push(()=>{const x=12+Math.floor(r()*8),y=6+Math.floor(r()*4),a=x*y;
+   return num('Tafels',`${x} × ${y} = ?`,a,[a+x,a-y,a+10,a-10,a+y],`${x} keer ${y} is hoeveel?`,`Splits het: reken eerst ${x} × 5 en tel daar nog ${x} × ${y-5} bij op.`,`${x} × 5 = ${x*5} en ${x} × ${y-5} = ${x*(y-5)}. Samen is dat ${a}.`)});
+  T.push(()=>{const m=pick([4,8,12,16,20,24]),t=pick([[1,2],[1,4],[3,4],[2,3]]),p=t[0],n=t[1],base=n===3?m*3:m,a=base/n*p;
+   const nm={1:'één',2:'twee',3:'drie'},dn={2:'tweede',3:'derde',4:'vierde'};
+   return num('Breuken',`Wat is ${p}/${n} van ${base}?`,a,[base-a,a+n,a*2,base/n+1,a-1],`Wat is ${nm[p]} ${dn[n]} van ${base}?`,`Deel ${base} eerst door ${n}. Doe het antwoord daarna keer ${p}.`,`${base} : ${n} = ${base/n}. ${base/n} × ${p} = ${a}.`)});
+  T.push(()=>{const km=pick([2,5,10,20]),c=pick([3,4,6,7,8]),a=km*c;
+   return num('Verhoudingen',`Op een kaart is 1 cm in het echt ${km} km. Je loopt ${c} cm op de kaart. Hoeveel km is dat echt?`,a,[a+km,a-km,km+c,a*2,c],`Op een kaart is 1 centimeter in het echt ${km} kilometer. Je loopt ${c} centimeter op de kaart. Hoeveel kilometer is dat echt?`,`1 cm is ${km} km. Neem dat ${c} keer.`,`${c} × ${km} = ${a} km.`)});
+  T.push(()=>{const k=pick([1.5,2.5,3.5,4.5]),a=k*1000;
+   return num('Meten',`Hoeveel gram is ${String(k).replace('.',',')} kg?`,a,[a/10,a*10,k*100,a+500,a-500],`Hoeveel gram is ${String(k).replace('.',',')} kilo?`,`1 kg is 1000 gram.`,`${String(k).replace('.',',')} × 1000 = ${a} gram.`)});
+  T.push(()=>{const uur=pick([13,14,15,16]),min=pick([15,30,45]),d=pick([[1,30],[1,45],[2,15],[1,50],[2,0]]);
+   let tot=uur*60+min+d[0]*60+d[1];const f=v=>String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0');const a=f(tot);
+   return txt('Klokkijken',`Een film begint om ${f(uur*60+min)} en duurt ${d[0]} uur en ${d[1]} minuten. Hoe laat is hij afgelopen?`,a,[f(tot+10),f(tot-10),f(tot+60),f(tot-60),f(tot+30)],`Een film begint om ${f(uur*60+min).replace(':',' uur ')} en duurt ${d[0]} uur en ${d[1]} minuten. Hoe laat is hij afgelopen?`,`Tel eerst de hele uren erbij op. Tel daarna de minuten.`,`${f(uur*60+min)} plus ${d[0]} uur is ${f(uur*60+min+d[0]*60)}. Plus ${d[1]} minuten is ${a}.`)});
+  T.push(()=>{const w=pick([['Hij','wordt',['word','wort','wordd'],'groter'],['Zij','loopt',['loop','lopt','loopd'],'naar school'],['Het kind','speelt',['speel','spelt','speeld'],'buiten'],['Mijn zus','vindt',['vind','vint','vinnt'],'het leuk'],['De bakker','werkt',['werk','werkd','werckt'],'hard'],['Hij','antwoordt',['antwoord','antwoort','antwoortd'],'snel']]);
+   return txt('Spelling',`Welk woord past? ${w[0]} ___ ${w[3]}.`,w[1],w[2],`Welk woord past? ${w[0]} streepje ${w[3]}.`,`Bij hij, zij en het komt er een t achter de stam van het werkwoord.`,`Bij ${w[0].toLowerCase()} schrijf je ${w[1]}: stam plus t.`)});
+  T.push(()=>{const w=pick([['enorm','heel groot',['heel klein','heel snel','heel zacht']],['fluisteren','zacht praten',['hard schreeuwen','snel rennen','langzaam lopen']],['trots','blij over wat je kunt',['bang','moe','boos']],['ruzie','een groot meningsverschil',['een feestje','een boek','een spelletje']],['nieuwsgierig','graag willen weten',['heel moe','erg boos','bang voor niks']]]);
+   return txt('Woordenschat',`Wat betekent het woord '${w[0]}'?`,w[1],w[2],`Wat betekent het woord ${w[0]}?`,`Probeer het woord in een zin te gebruiken.`,`'${w[0]}' betekent: ${w[1]}.`)});
+  T.push(()=>{const c=pick([['Frankrijk','Parijs'],['Duitsland','Berlijn'],['Spanje','Madrid'],['Italië','Rome'],['België','Brussel'],['Polen','Warschau'],['Zweden','Stockholm'],['Portugal','Lissabon'],['Oostenrijk','Wenen'],['Griekenland','Athene'],['Noorwegen','Oslo']]);
+   const alle=['Parijs','Berlijn','Madrid','Rome','Brussel','Warschau','Stockholm','Lissabon','Wenen','Athene','Oslo'].filter(x=>x!==c[1]);
+   const d=[];while(d.length<3)d.push(alle.splice(Math.floor(r()*alle.length),1)[0]);
+   return txt('Aardrijkskunde',`Wat is de hoofdstad van ${c[0]}?`,c[1],d,`Wat is de hoofdstad van ${c[0]}?`,`Denk aan de kaart van Europa.`,`${c[1]} is de hoofdstad van ${c[0]}.`)});
+ }else{groep='Groep 1/2';
+  T.push(()=>{const n=1+Math.floor(r()*6),em=pick(['🍎','🍌','🍓','⭐','🚗','🐟']),wd={'🍎':'appels','🍌':'bananen','🍓':'aardbeien','⭐':'sterren','🚗':'auto’s','🐟':'vissen'}[em];
+   return num('Tellen',`Hoeveel ${em} zie je?<div class="vem">${em.repeat(n)}</div>`,n,[n+1,n-1,n+2,n-2,n+3],`Hoeveel ${wd} zie je?`,'Tel met je vinger, één voor één.',`Je ziet ${n} ${wd}. Tel maar mee: ${Array.from({length:n},(_,z)=>z+1).join(', ')}.`)});
+  T.push(()=>{const n=1+Math.floor(r()*7),a=n+1;
+   return num('Getallen',`Welk getal komt na ${n}?`,a,[n,n+2,n-1,n+3],`Welk getal komt na ${n}?`,`Tel: ${Array.from({length:n},(_,z)=>z+1).join(', ')}, en dan...`,`Na ${n} komt ${a}.`)});
+  T.push(()=>{const x=1+Math.floor(r()*3),y=1+Math.floor(r()*3),em=pick(['🍎','🍪','🎈']),a=x+y;
+   return num('Optellen',`${em.repeat(x)} + ${em.repeat(y)} = ?`,a,[x,y,a+1,a-1,a+2],`${x} plus ${y} is hoeveel?`,'Tel alle plaatjes samen.',`${x} + ${y} = ${a}.`)});
+  T.push(()=>{const f=pick([['🔴','cirkel'],['🟦','vierkant'],['🔺','driehoek'],['⭐','ster']]);
+   return txt('Vormen',`Welke vorm is dit?<div class="vem">${f[0]}</div>`,f[1],['cirkel','vierkant','driehoek','ster'].filter(x=>x!==f[1]),`Welke vorm is dit?`,'Kijk goed naar de hoeken.',`Dit is een ${f[1]}.`)});
+  T.push(()=>{const f=pick([['🍌','geel'],['🍅','rood'],['🌿','groen'],['🫐','blauw'],['🍊','oranje']]);
+   return txt('Kleuren',`Welke kleur heeft dit?<div class="vem">${f[0]}</div>`,f[1],['geel','rood','groen','blauw','oranje'].filter(x=>x!==f[1]),`Welke kleur heeft dit?`,'Kijk naar het plaatje.',`Dit is ${f[1]}.`)});
+  T.push(()=>{const f=pick([['🍎','appel','a'],['⚽','bal','b'],['🐱','kat','k'],['🌙','maan','m'],['☀️','zon','z'],['🐟','vis','v'],['🌳','boom','b'],['🐶','hond','h'],['🌹','roos','r'],['🧦','sok','s']]);
+   const L='abcdefghijklmnoprstvwz'.split('').filter(x=>x!==f[2]);const d=[];while(d.length<3)d.push(L.splice(Math.floor(r()*L.length),1)[0]);
+   return txt('Letters',`Met welke letter begint dit woord?<div class="vem">${f[0]}</div>`,f[2],d,`Met welke letter begint het woord ${f[1]}?`,`Zeg het woord langzaam. Welk geluid hoor je eerst?`,`${f[1]} begint met de ${f[2]}.`)});
+  T.push(()=>{const f=pick([['🐄','koe','boe'],['🐱','kat','miauw'],['🐶','hond','woef'],['🦆','eend','kwak'],['🐑','schaap','mè']]);
+   return txt('Dieren',`Wat zegt de ${f[1]}?<div class="vem">${f[0]}</div>`,f[2],['boe','miauw','woef','kwak','mè'].filter(x=>x!==f[2]),`Wat zegt de ${f[1]}?`,'Denk aan het geluid dat je kent.',`De ${f[1]} zegt ${f[2]}.`)});
+  T.push(()=>{const f=pick([['❄️','winter'],['🌷','lente'],['🏖️','zomer'],['🍂','herfst']]);
+   return txt('Seizoenen',`Bij welk seizoen hoort dit?<div class="vem">${f[0]}</div>`,f[1],['winter','lente','zomer','herfst'].filter(x=>x!==f[1]),`Bij welk seizoen hoort dit plaatje?`,'Denk aan het weer.',`Dit hoort bij de ${f[1]}.`)})}
+ const g=T[(dagnr+i*3)%T.length]();
+ return {...g,groep};
 }
 function spreek(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.9;const v=speechSynthesis.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function leesVraag(i){const v=dagVraag(i);spreek(v.say+' '+v.o.map(x=>v.fmt(x).replace('€','')+(v.fmt(x)[0]==='€'?' euro':'')).join(', of '))}
+function leesVraag(i){const v=dagVraag(i);spreek(v.say+' '+v.o.map(x=>v.fmt(x).replace('€','')+(v.fmt(x)[0]==='€'?' euro':'')).join(', of ').replace(/(\d\d):(\d\d)/g,'$1 uur $2'))}
 let vpop=null,vpopT=0;
 function toonPop(p,ms){vpop=p;clearTimeout(vpopT);vpopT=setTimeout(()=>{vpop=null;render()},ms)}
-function vkies(i,x){
- const k=ks.k[i],v=dagVraag(i),c=KIDS[i];if(!k.vq||k.vq.dag!==dag())k.vq={dag:dag(),fout:[],goed:false};
+function vkies(i,ix){
+ const k=ks.k[i],v=dagVraag(i),c=KIDS[i],x=v.o[ix];if(!k.vq||k.vq.dag!==dag())k.vq={dag:dag(),fout:[],goed:false};
  const s=k.vq;if(s.klaar||s.fout.includes(x))return;
  if(x===v.a){s.goed=true;s.klaar=true;s.gekozen=x;
   const t=s.fout.length?'Goedzo, nu heb je de vraag goed!':'Goedzo, jij hebt de vraag goed!';
@@ -471,7 +510,7 @@ function kidHuiswerk(i){
 }
 function kidVraag(i){
  const c=KIDS[i],k=ks.k[i],v=dagVraag(i),s=k.vq&&k.vq.dag===dag()?k.vq:{fout:[],goed:false,klaar:false},fout=s.fout||[];
- return `<div class="card sec" style="--k:${c.kleur}"><div class="sk"><h2>❓ Vraag van de dag <em>– ${v.groep}</em></h2><button class="lees" onclick="leesVraag(${i})" title="Lees voor">🔊</button></div><div class="vq">${v.q}</div><div class="opts">${v.o.map(x=>`<button class="op ${s.klaar&&x===v.a?'goed':''} ${fout.includes(x)?'fout':''}" ${s.klaar||fout.includes(x)?'disabled':''} onclick="vkies(${i},${x})">${s.klaar&&x===v.a?'✓ ':''}${v.fmt(x)}</button>`).join('')}</div></div>`;
+ return `<div class="card sec" style="--k:${c.kleur}"><div class="sk"><h2>❓ Vraag van de dag <em>– ${v.groep} · ${v.onderwerp}</em></h2><button class="lees" onclick="leesVraag(${i})" title="Lees voor">🔊</button></div><div class="vq">${v.q}</div><div class="opts">${v.o.map(x=>`<button class="op ${s.klaar&&x===v.a?'goed':''} ${fout.includes(x)?'fout':''}" ${s.klaar||fout.includes(x)?'disabled':''} onclick="vkies(${i},${v.o.indexOf(x)})">${s.klaar&&x===v.a?'✓ ':''}${v.fmt(x)}</button>`).join('')}</div></div>`;
 }
 function kidTaken(i){
  const c=KIDS[i],k=ks.k[i],L=hy._ok;
