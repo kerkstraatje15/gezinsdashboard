@@ -218,9 +218,10 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .sec .sch{display:flex;gap:5px;flex-wrap:wrap}.sec .sch span{font-size:12px;padding:3px 8px;border-radius:99px;background:#ffffff12}.sec .sch .on{background:#ff9f1c;color:#1a1200;font-weight:600}
 .sec .sfout{color:#ff8a8a;font-size:12px}
 .een .agl{padding:6px 14px!important}.een .agl h2{margin:0 0 2px}.een .agl .row{padding:2px 0;font-size:13px}.een .vbc{display:flex;flex-direction:column;justify-content:flex-start!important;padding:8px 12px!important;flex:none!important;min-height:auto!important}.een .vbc>*{flex:none}.een .vbc .gi,.een .vbc .reg{display:none}.een .vbc .tegel{padding:4px 8px}.een .vbc .zelf{margin-top:4px}.een .kol>.card:has(.sc){padding:6px 10px}.een .sc button{padding:3px 2px}.een .sc button span{font-size:18px}.een .thm{margin-bottom:5px!important}.een .thm div{padding:2px 10px}.een .vbc .tegel{padding:6px 8px}.een .kol.kl{gap:6px}.een .kl .vsm .meta{display:none}.een .kl .vsm .et h3{margin:0!important}
+.een.wpg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpg .kol>.card{overflow:hidden}.wpg .rimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.wpg .rimg img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}.wpg .rb2{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0}.wpg .rb2 i{flex:1;background:#4aa8ff;border-radius:3px 3px 0 0;min-height:3px}.wpg .rl{display:flex;justify-content:space-between;font-size:11px;opacity:.6}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:00</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1189,11 +1190,12 @@ function kamers(){
 function view(){
  if(tab===5)return kids();
  if(tab===0){
-  return `<div class="een"><div class="kol kl">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}${card('Agenda',agenda(),'agl')}</div><div class="kol">${weerRegen().replace('class="card ','class="card fl wr ')}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card vb vbc')}${scenes()}</div></div>`;
+  return `<div class="een"><div class="kol kl">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}${card('Agenda',agenda(),'agl')}</div><div class="kol">${weer().replace('class="card ','class="card fl wr ')}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card vb vbc')}${scenes()}</div></div>`;
  }
  if(tab===1){hsub=1;tab=4}
  if(tab===6)return menuPagina();
  if(tab===7)return spoPagina();
+ if(tab===8)return weerPagina();
  if(tab===2){hsub=2;tab=4}
  if(tab===3)return `<div class="grid">${card('Agenda',agenda())}${card('Verjaardagen',soon(CFG.verjaardagen).map(v=>row(esc(v[0]),days(v[1]))).join(''))}
   ${weekmenu()}</div>`;
@@ -1236,8 +1238,8 @@ function render(){
  const hue=list('measure_temperature').find(d=>/outdoor|buiten/i.test(d.name)), knmi=find('current_temp');
  const o=hue?val(hue,'measure_temperature'):knmi?val(knmi,'current_temp'):wx;
  $('out').textContent=o!=null?nl(o)+'°':'–';
- $('nav').innerHTML=NAV.map(([i,ic,nm])=>`<button class="${(i===tab||(i===-1&&(tab===6||tab===7)))?'act':''}" onclick="${i===-1?'meer=!meer;render()':'meer=false;tab='+i+';if(tab===5){zwemLaad();hyLaad()}render()'}"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')+(meer?`<div class="meer">${[[6,'🍽️','Menu'],[7,'🎵','Muziek']].map(([i,ic,nm])=>`<button class="${i===tab?'act':''}" onclick="meer=false;tab=${i};if(${i}===7)spoOpen();render()"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')}</div>`:'');
- document.body.classList.toggle('een',tab===0||tab===5||tab===1||tab===6||tab===4||tab===7);document.body.classList.toggle('kidsmode',tab===5);
+ $('nav').innerHTML=NAV.map(([i,ic,nm])=>`<button class="${(i===tab||(i===-1&&(tab===6||tab===7||tab===8)))?'act':''}" onclick="${i===-1?'meer=!meer;render()':'meer=false;tab='+i+';if(tab===5){zwemLaad();hyLaad()}render()'}"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')+(meer?`<div class="meer">${[[6,'🍽️','Menu'],[7,'🎵','Muziek'],[8,'🌦️','Weer']].map(([i,ic,nm])=>`<button class="${i===tab?'act':''}" onclick="meer=false;tab=${i};if(${i}===7)spoOpen();if(${i}===8)regenLaad();render()"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')}</div>`:'');
+ document.body.classList.toggle('een',tab===0||tab===5||tab===1||tab===6||tab===4||tab===7||tab===8);document.body.classList.toggle('kidsmode',tab===5);
  $('main').innerHTML=view();
  syncAft();wrUpdate();
 }
@@ -1307,6 +1309,12 @@ function regenIn(){
  return `<div class="rgn" onclick="rrOpen()" style="border-top:1px solid #ffffff1c;padding-top:8px"><img alt="" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=200&h=200&t=${Math.floor(Date.now()/300000)}" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 style="margin:0 0 4px">🌧️ Regen</h2><p>${tx}</p>${bars}</div></div>`}
 const regen=()=>`<div class="card">${regenIn()}</div>`;
 function weerRegen(){const w=weer();return w?w.replace(/<\/div>$/,regenIn()+'</div>'):regen()}
+
+function weerPagina(){
+ let tx='Regendata laden…',bars='',lab='';
+ if(RG&&RG.length){const eerste=RG.filter(x=>x.v>=40)[0];tx=!eerste?'<b>Droog</b> de komende 2 uur':RG[0].v>=40?'<b>Het regent</b> nu':`<b>Regen vanaf ${eerste.t}</b>`;
+  bars=`<div class="rb2">${RG.slice(0,24).map(x=>`<i title="${esc(x.t)}" style="height:${Math.max(5,Math.min(100,x.v/2.2))}%;opacity:${x.v>=40?1:.3}"></i>`).join('')}</div><div class="rl"><span>${esc(RG[0].t)}</span><span>${esc(RG[Math.min(11,RG.length-1)].t)}</span><span>${esc(RG[Math.min(23,RG.length-1)].t)}</span></div>`}
+ return `<div class="een wpg"><div class="kol">${weer().replace('class="card ','class="card fl wr ')||card('Weer','<p>Geen weerdata.</p>')}</div><div class="kol"><div class="card fl" style="justify-content:flex-start"><h2>🌧️ Buienradar</h2><p style="margin:0">${tx}</p>${bars}<div class="rimg" onclick="rrOpen()"><img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=500&h=500&t=${Math.floor(Date.now()/300000)}" onerror="this.outerHTML='<small>Radar niet beschikbaar</small>'"></div></div></div></div>`}
 function rrOpen(){const e=document.getElementById('rrp');e.innerHTML=`<img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=700&h=700&t=${Date.now()}">`;e.classList.add('aan')}
 
 // ===== security (Eufy) =====
