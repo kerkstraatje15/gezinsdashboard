@@ -235,7 +235,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .wk3 td,.wk3 th{padding:1px 2px!important;line-height:1.15}.wk3 td:nth-child(2){font-size:15px}.wk3 .wku .br{height:24px!important}.wk3 .wkc svg{width:72px!important;height:72px!important}.wk3 .wkn .wki{font-size:38px}.wk3 .wkn b{font-size:36px}.wk3 .kol{gap:8px}.wk3 .wkt{padding:4px 7px}.wk3 .wkt b{font-size:16px}.wk3 .rimg{height:90px!important}.wk3 .rb2{height:30px!important}.wk3 .wkr{padding:1px 0}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 19:35</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 20:10</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -520,6 +520,7 @@ async function media(id,cap,value){
  const o=dev[id].capabilitiesObj[cap];
  if(o&&(cap==='speaker_playing'||cap==='volume_set'||cap==='volume_mute'))o.value=value;
  render();
+ if(['speaker_playing','speaker_next','speaker_prev','volume_set'].includes(cap)&&/keuken/i.test((zones[dev[id].zone]?.name||'')+' '+dev[id].name)){if(await spoKeuken(cap,value))return}
  if(!live)return;
  try{await api(`devices/device/${id}/capability/${cap}`,{method:'PUT',body:JSON.stringify({value})});setTimeout(load,800)}
  catch(e){$('status').textContent='Muziek bedienen mislukt: '+e.message;load()}
@@ -614,7 +615,7 @@ function spoSpk(){
  const naam=x=>esc(zones[x.zone]?.name||x.name);
  const mt=h=>{const c=[spoNorm(zones[h.zone]?.name),spoNorm(h.name)].filter(x=>x.length>=3);return SPD.find(d=>{const n=spoNorm(d.name);return n&&c.some(k=>n===k||n.includes(k)||k.includes(n))})};
  const t1=hs.map(h=>{const d=mt(h);if(d)used.add(d.id);const dub=hs.filter(y=>naam(y)===naam(h)).length>1;
-  return `<button class="${d&&d.is_active?'act':''} ${val(h,'speaker_playing')?'spelend':''}" style="${d?'':'opacity:.55'}" onclick="${d?`spoKies('${d.id}')`:`toast('Spotify ziet deze speaker nu niet. Speel er eenmalig iets op af met Spotify op je telefoon, dan kun je hem hier kiezen.',8000)`}" aria-label="${naam(h)}">${SPKSVG}<span>${dub?esc(h.name):naam(h)}</span></button>`}).join('');
+  return `<button class="${d&&d.is_active?'act':''} ${val(h,'speaker_playing')?'spelend':''}" style="${d?'':'opacity:.55'}" onclick="${d?`spoKies('${d.id}')`:/keuken/i.test(naam(h)+' '+h.name)?`spoWekKies()`:`toast('Spotify ziet deze speaker nu niet. Speel er eenmalig iets op af met Spotify op je telefoon, dan kun je hem hier kiezen.',8000)`}" aria-label="${naam(h)}">${SPKSVG}<span>${dub?esc(h.name):naam(h)}</span></button>`}).join('');
  const t2=SPD.filter(d=>!used.has(d.id)).map(d=>`<button class="${d.is_active?'act':''}" onclick="spoKies('${d.id}')" aria-label="${esc(d.name)}">${SPKSVG}<span>${esc(d.name)}</span></button>`).join('');
  return (t1||t2)?`<div class="spk">${t1}${t2}</div>`:'<small>Geen speakers gevonden. Zet een speaker aan of open Spotify even op een telefoon.</small>'}
 function spoNp(){
@@ -642,6 +643,26 @@ async function spoVol(v){if(spoDemoMode())return;try{await spoApi('/me/player/vo
 async function spoKies(id){
  if(spoDemoMode()){toast('Voorbeeld: speaker kiezen werkt op de tablet.',4000);return}
  spoDev=id;try{await spoApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[id],play:!!(SPN&&SPN.is_playing)})});SPD.forEach(d=>d.is_active=d.id===id);spoNpUpdate();setTimeout(()=>spoPoll(true),900)}catch(e){spoFout(e)}}
+
+const WEK_KEUKEN='486737eb-9565-4bdb-b04b-9d75da9cd1d5';
+const spoFind=n=>SPD.find(x=>spoNorm(x.name).includes(spoNorm(n)));
+async function spoWek(naam){
+ await spoDevLaad(true);let d=spoFind(naam);if(d)return d.id;
+ try{await api('flow/flow/'+WEK_KEUKEN+'/trigger',{method:'POST',body:'{}'})}catch(e){return null}
+ for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,1500));await spoDevLaad(true);d=spoFind(naam);if(d)return d.id}
+ return null}
+async function spoWekKies(){toast('Keuken wordt wakker gemaakt…',4000);const id=await spoWek('Keuken');if(id)spoKies(id);else toast('Keuken reageert niet. Speel er eenmalig iets op af met Spotify, dan werkt het hier.',8000)}
+async function spoKeuken(cap,value){
+ if(!SPS||spoDemoMode()||!live)return false;
+ try{
+  if(cap==='speaker_playing'&&value===true){const id=await spoWek('Keuken');if(!id)return false;await spoApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[id],play:true})});setTimeout(()=>{spoPoll(true);load()},1200);return true}
+  const s=await spoApi('/me/player');if(!(s&&s.device&&/keuken/i.test(s.device.name)))return false;
+  if(cap==='speaker_playing')await spoApi('/me/player/pause',{method:'PUT'});
+  else if(cap==='speaker_next')await spoApi('/me/player/next',{method:'POST'});
+  else if(cap==='speaker_prev')await spoApi('/me/player/previous',{method:'POST'});
+  else if(cap==='volume_set')await spoApi('/me/player/volume?volume_percent='+Math.round(value*100),{method:'PUT'});
+  else return false;
+  setTimeout(load,1200);return true}catch(e){return false}}
 async function spoPlay(body){
  if(spoDemoMode()){toast('Voorbeeld: op de tablet start dit Spotify.',4000);return}
  const dev=spoDev||(SPN&&SPN.device&&SPN.device.id)||(SPD.find(d=>d.is_active)||SPD[0]||{}).id||'';
@@ -1150,7 +1171,7 @@ async function hlLaad(){try{if(typeof M!=='undefined'&&M)return;if(!auth.key)ret
  const n=o=>o?(Array.isArray(o)?o.length:Object.keys(o).length):null;
  HL={sy:sy||{},fl:n(fl),ap:n(ap),apps:ap?(Array.isArray(ap)?ap:Object.values(ap)):[],un:{wan:gv('Dashboard_Unifi_Wan'),lst:gv('Dashboard_Unifi_Laatste')}};render()}catch(e){}}
 const upT=s=>{s=Number(s);if(!s)return '–';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600);return d?d+' d '+h+' u':h+' u '+Math.floor(s%3600/60)+' min'};
-const koppelKaart=()=>`<div class="card hzk"><h2>Koppel Homey Pro</h2><div class="hzki"><input id="url" placeholder="http://192.168.1.10" value="${esc(auth.url||'')}"><input id="key" type="password" placeholder="API-sleutel"></div><div class="hzki"><button onclick="save()">Verbinden</button><button onclick="forget()">Ontkoppelen</button><select onchange="proef=this.value;achtergrond();this.blur()"><option value="">Achtergrond: auto</option>${Object.keys(THEMA).map(t=>`<option ${t===proef?'selected':''}>${t}</option>`).join('')}</select></div></div>`;
+const koppelKaart=()=>`<div class="card hzk"><h2>Koppel Homey Pro</h2><div class="hzki"><input id="url" placeholder="http://192.168.1.10" value="${esc(auth.url||'')}"><input id="key" type="password" placeholder="API-sleutel"></div><div class="hzki"><button onclick="save()">Verbinden</button><button onclick="forget()">Ontkoppelen</button><select onchange="proef=this.value;achtergrond();this.blur()"><option value="">Achtergrond: auto</option>${Object.keys(THEMA).map(t=>`<option ${t===proef?'selected':''}>${t}</option>`).join('')}</select></div><div class="hzki" style="margin-top:6px"><select onchange="arZet(this.value);this.blur()">${[[0,'uit'],[15,'elke 15 min'],[30,'elke 30 min'],[60,'elk uur'],[180,'elke 3 uur']].map(([m,t])=>`<option value="${m}" ${m===ARm?'selected':''}>Automatisch verversen: ${t}</option>`).join('')}</select></div></div>`;
 const homelab=()=>{
  const all=Object.values(dev),sy=(HL&&HL.sy)||{},NG=hlNeg(),offAll=all.filter(d=>d.available===false),off=offAll.filter(d=>!NG.includes(d.id)),ngl=offAll.filter(d=>NG.includes(d.id)),apps=(HL&&HL.apps)||[],bad=apps.filter(a=>(a.state&&!/running|started|ok/i.test(a.state))||a.crashed);
  const B=list('measure_battery').sort((a,b)=>val(a,'measure_battery')-val(b,'measure_battery')),laag=B.filter(d=>val(d,'measure_battery')<25);
@@ -1408,6 +1429,12 @@ function security(){
    <div class="simg ${s?'':'leeg'}" ${s?`style="background-image:url(${s.src})" onclick="secBig('${d.id}')"`:`onclick="secSnap('${d.id}')"`}>${s?'':'Nog geen beeld. Tik voor snapshot.'}</div>
    <div class="sch">${bat!=null?`<span class="${bat<25?'on':''}">🔋 ${nl(bat,0)}%</span>`:''}${t!=null?`<span>🌡️ ${nl(t,0)}°</span>`:''}${chip(d,'NTFY_MOTION_DETECTION','🏃 Beweging')}${chip(d,'NTFY_FACE_DETECTION','🧍 Persoon')}${chip(d,'NTFY_PET_DETECTED','🐾 Huisdier')}${chip(d,'NTFY_PRESS_DOORBELL','🔔 Bel')}</div>
    <div class="sch"><button class="sb ${on?'act':''}" onclick="set('${d.id}','onoff',${!on})">${on?'Aan':'Uit'}</button><button class="sb" onclick="secSnap('${d.id}')">📷 Snapshot</button>${lamp!=null?`<button class="sb ${lamp?'act':''}" onclick="set('${d.id}','CMD_SET_FLOODLIGHT_MANUAL_SWITCH',${!lamp})">💡 Lamp</button>`:''}</div></div>`}).join('')}</div></div>`}
+
+// ===== automatisch verversen =====
+let ARm=30;try{const v=localStorage.getItem('ar');if(v!==null)ARm=+v}catch(e){}
+function arZet(v){ARm=+v;try{localStorage.setItem('ar',v)}catch(e){}toast(ARm?'Dashboard ververst zichzelf elke '+ARm+' minuten':'Automatisch verversen staat uit',4000)}
+const ARstart=Date.now();
+setInterval(()=>{if(!ARm||(typeof M!=='undefined'&&M))return;if(Date.now()-ARstart<ARm*60000)return;if(Date.now()-NSt<60000)return;const a=document.activeElement;if(a&&['INPUT','SELECT','TEXTAREA'].includes(a.tagName))return;location.reload()},20000);
 tick();achtergrond();load();weather();
 let datum=new Date().toDateString();
 setInterval(()=>{tick();if(datum!==new Date().toDateString()){datum=new Date().toDateString();achtergrond();render()}},1000);setInterval(weather,9e5);setInterval(zwemLaad,6e5);setTimeout(zwemLaad,3000);setInterval(hyLaad,15000);setTimeout(hyLaad,2500);
