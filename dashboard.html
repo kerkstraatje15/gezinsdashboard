@@ -88,6 +88,7 @@ body.een main{flex:1;min-height:0}
 .een .kol>.card{padding:10px 14px;overflow:hidden}.een .kol>.fl{flex:1;display:flex;flex-direction:column;justify-content:center}
 .een h2{font-size:13px;margin-bottom:6px}
 .een .afval{padding:6px 4px;gap:4px;font-size:12px}.een .afval div{gap:3px}.een .afval img{height:clamp(54px,calc(var(--vh,1vh)*11),100px)}.een .afval b{padding:1px 8px;font-size:12px}
+.een .fl.wr{justify-content:space-evenly}.een .vsm{padding:6px 14px!important}.een .vsm h2{margin-bottom:2px}.een .vsm .eten2{min-height:0}.een .vsm .et h3{font-size:18px!important;margin:0 0 4px}.een .vsm .meta{padding-top:4px;font-size:12px!important}.een .vsm .eten2 .thumb{width:62px!important;height:62px!important}
 .een .aftel{padding:6px 14px!important}.een .aftel .big{font-size:34px!important;margin:0!important;line-height:1}.een .aftel span{font-size:13px}
 .een .aftel{flex:none;height:calc(var(--vh,1vh)*21);min-height:120px;padding:12px 16px;border-radius:20px}.een .aftel small{font-size:12px;padding:2px 10px}.een .aftel .big{font-size:clamp(40px,calc(var(--vh,1vh)*8),64px);margin:4px 0 0}.een .aftel span{font-size:15px}.een .big2{font-size:24px}
 .een .muziek{gap:12px;align-items:flex-start}.een .cover{width:56px;height:56px;font-size:26px;border-radius:12px}.een .mt h3{font-size:16px;margin:2px 0 0}.een .mt small{font-size:12px}
@@ -144,7 +145,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -650,7 +651,7 @@ function stroom(){
 function view(){
  if(tab===5)return kids();
  if(tab===0){
-  return `<div class="een"><div class="kol">${afval()}${airco()}${aftel()}</div><div class="kol">${weer()}${vanavond().replace('class="card ','class="card fl ')}${card('Agenda',agenda())}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card fl vb')}</div></div>`;
+  return `<div class="een"><div class="kol">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}</div><div class="kol">${weer().replace('class="card ','class="card fl wr ')}${card('Agenda',agenda())}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card fl vb')}</div></div>`;
  }
  if(tab===1){
   const ids=Object.keys(zones).filter(z=>Object.values(dev).some(d=>d.zone===z&&isLight(d)));
@@ -707,7 +708,7 @@ function render(){
  $('main').innerHTML=view();
  syncAft();
 }
-function syncAft(){const a=document.querySelector('.een .aftel'),c=document.querySelector('.een .airco');if(a&&c){const h=c.getBoundingClientRect().height/(window.visualViewport&&document.documentElement.classList.contains('zm')?(+getComputedStyle(document.documentElement).getPropertyValue('--zs')||1):1);if(h>40){a.style.height=h+'px';a.style.minHeight='0'}}}
+function syncAft(){const a=document.querySelector('.een .aftel'),c=document.querySelector('.een .airco');if(a&&c){const h=c.getBoundingClientRect().height/(window.visualViewport&&document.documentElement.classList.contains('zm')?(+getComputedStyle(document.documentElement).getPropertyValue('--zs')||1):1);if(h>40){a.style.height=h+'px';a.style.minHeight='0';const v=document.querySelector('.een .vsm');if(v){v.style.height=h+'px';v.style.minHeight='0'}}}}
 addEventListener('resize',()=>syncAft());
 function tick(){
  const d=new Date();
