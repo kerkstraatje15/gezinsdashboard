@@ -187,7 +187,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 }
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:15</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:25</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -381,7 +381,7 @@ function achtergrond(){
  const [naam,wie]=proef?[proef]:thema(new Date()), [a,b,deeltjes,groet]=THEMA[naam], e=deeltjes.split(' ');
  document.body.style.background=`linear-gradient(160deg,${a},#0b1020 55%,${b}) fixed`;
  document.body.style.setProperty('--ta',a);document.body.style.setProperty('--tb',b);hbZet(naam);
- $('lucht').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${i*5.6+R(4)}%;animation-duration:${10+R(12)}s;animation-delay:-${R(20)}s;font-size:${14+R(16)}px">${e[i%e.length]}</i>`).join('');
+ $('lucht').innerHTML=['winter','lente','zomer','herfst'].includes(naam)?'':Array.from({length:18},(_,i)=>`<i style="left:${i*5.6+R(4)}%;animation-duration:${10+R(12)}s;animation-delay:-${R(20)}s;font-size:${14+R(16)}px">${e[i%e.length]}</i>`).join('');
  $('feest').textContent=groet+(wie?', '+wie+'!':'');
 }
 // ===== GERECHTEN =====
