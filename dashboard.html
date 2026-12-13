@@ -279,7 +279,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .plg select{width:100%;background:#1a2236;color:#fff;border:1px solid #ffffff2a;border-radius:10px;padding:7px;font:inherit;font-size:13px;margin-top:4px}.plg .pm{opacity:.65;font-size:12px;margin-top:8px;line-height:1.4}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 23:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 23:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1372,7 +1372,7 @@ function plattegrond(){
  if(k){const zs=plZones(k),dd=plDev(k),l=dd.filter(isLight),n=l.filter(d=>val(d,'onoff')).length;
   const dim=l.filter(d=>val(d,'dim')!=null),dv=dim.length?Math.max(...dim.map(d=>val(d,'onoff')?val(d,'dim'):0)):null;
   const ch=[];const tm=dd.find(d=>val(d,'measure_temperature')!=null),hu=dd.find(d=>val(d,'measure_humidity')!=null),co=dd.find(d=>val(d,'measure_co2')!=null),ac=dd.find(d=>val(d,'target_temperature')!=null&&val(d,'ac_mode')!=null);
-  if(tm)ch.push('🌡 '+nl(val(tm,'measure_temperature'))+'°');if(hu)ch.push('💧 '+Math.round(val(hu,'measure_humidity'))+'%');if(co)ch.push('CO₂ '+Math.round(val(co,'measure_co2')));if(ac)ch.push((val(ac,'ac_mode')==='COOL'?'❄️ ':'🔥 ')+nl(val(ac,'target_temperature'))+'°');
+  if(tm)ch.push('🌡 '+nl(val(tm,'measure_temperature'))+'°');if(hu)ch.push('💧 '+Math.round(val(hu,'measure_humidity'))+'%');if(co)ch.push('CO₂ '+Math.round(val(co,'measure_co2')));if(ac)ch.push((val(ac,'ac_mode')==='COOL'?'❄️ ':'🔥 ')+nl(val(ac,'target_temperature'))+'°');const th=dd.find(d=>val(d,'target_temperature')!=null&&val(d,'ac_mode')==null);if(th)ch.push('🎯 '+nl(val(th,'target_temperature'))+'° ('+esc(th.name)+')');
   dd.filter(d=>val(d,'alarm_motion')!=null).forEach(d=>ch.push(val(d,'alarm_motion')?'🏃 beweging':'🏃 rustig'));
   dd.filter(d=>val(d,'alarm_contact')!=null).forEach(d=>ch.push((val(d,'alarm_contact')?'🚪 open':'🚪 dicht')+' · '+esc(d.name)));
   det=`<div class="pt">${esc(plNaam(k))}</div>${zs.length?'':'<div class="pm">Nog geen Homey-kamer gekoppeld.</div>'}<div class="pd">${ch.length?ch.map(c=>`<span>${c}</span>`).join(''):'<span>geen sensoren</span>'}</div>`
@@ -1389,8 +1389,8 @@ function kamers(){
   const dd=all.filter(d=>d.zone===z),l=dd.filter(isLight),n=l.filter(d=>val(d,'onoff')).length;
   const dim=l.filter(d=>val(d,'dim')!=null),dv=dim.length?Math.max(...dim.map(d=>val(d,'onoff')?val(d,'dim'):0)):null;
   const tm=dd.find(d=>val(d,'measure_temperature')!=null),hu=dd.find(d=>val(d,'measure_humidity')!=null),ac=dd.find(d=>val(d,'target_temperature')!=null&&val(d,'ac_mode')!=null);
-  const mu=dd.find(d=>d.capabilitiesObj?.speaker_playing&&val(d,'speaker_playing'));
-  const ch=[tm?`<span>🌡 ${nl(val(tm,'measure_temperature'))}°</span>`:'',hu?`<span>💧 ${Math.round(val(hu,'measure_humidity'))}%</span>`:'',ac?`<span>${val(ac,'ac_mode')==='COOL'?'❄️':'🔥'} ${nl(val(ac,'target_temperature'))}°</span>`:'',mu?'<span>🎵</span>':''].join('');
+  const mu=dd.find(d=>d.capabilitiesObj?.speaker_playing&&val(d,'speaker_playing')),th=dd.find(d=>val(d,'target_temperature')!=null&&val(d,'ac_mode')==null);
+  const ch=[tm?`<span>🌡 ${nl(val(tm,'measure_temperature'))}°</span>`:'',hu?`<span>💧 ${Math.round(val(hu,'measure_humidity'))}%</span>`:'',ac?`<span>${val(ac,'ac_mode')==='COOL'?'❄️':'🔥'} ${nl(val(ac,'target_temperature'))}°</span>`:'',th?`<span>🎯 ${nl(val(th,'target_temperature'))}°</span>`:'',mu?'<span>🎵</span>':''].join('');
   return `<div class="kt ${n?'on':''}"><div class="kh2"><span class="ki">${kamIco(zones[z].name)}</span><div class="kn"><b>${esc(zones[z].name)}</b><small>${l.length?(n?n+' van '+l.length+' aan':'licht uit'):'geen lampen'}</small></div><button class="bulb" ${l.length?'':'disabled'} aria-label="Licht aan of uit" onclick="zoneToggle('${z}')">💡</button></div>${dv!=null?`<input type="range" min="0" max="1" step="0.05" value="${dv}" aria-label="Helderheid ${esc(zones[z].name)}" onchange="zoneDim('${z}',+this.value)">`:'<div class="sp"></div>'}<div class="kc">${ch||'&nbsp;'}</div></div>`};
  const th=Object.keys(zones).find(z=>/^thuis$/i.test(zones[z].name)&&!zones[z].parent);
  const kinderen=p=>Object.keys(zones).filter(z=>zones[z].parent===p);
