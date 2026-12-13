@@ -264,9 +264,11 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .ow .owf{display:flex;gap:6px;margin-top:6px}.ow .owf input{min-width:0;background:#ffffff12;border:1px solid #ffffff26;border-radius:10px;color:#fff;padding:7px 9px;font:inherit;font-size:14px}.ow .owf input:first-child{flex:1}.ow .owf input.p{width:60px}
 .ow .owk{border:0;border-radius:10px;background:#3b4a6b;color:#fff;font:inherit;font-size:13px;padding:7px 11px;cursor:pointer}.ow .owcf{background:#ffcf3a1f;border:1px solid #ffcf3a66;border-radius:14px;padding:9px 11px;margin-bottom:8px;font-size:14px}.ow .owcf .owk{margin:6px 6px 0 0}
 .ow .ows{display:flex;align-items:center;gap:8px;margin-top:8px}.ow .ows b{flex:1}.ow .ows em{font-style:normal;font-weight:800;font-size:20px;color:#ffd54a}
+
+.oudk b{background:#ff6b6b;color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;font-size:12px}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 22:05</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 22:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -929,7 +931,7 @@ async function hyLaad(){
  try{
   const t=await api('logic/variable/');const o={};
   for(const v of (Array.isArray(t)?t:Object.values(t))){o[v.name]=v.value;hyId[v.name]=v.id}
-  hy=o;hy._ok=Object.keys(o).some(n=>n.startsWith('DP3_Kids_'));hyMsg=hy._ok?'':'Geen DP3_Kids-variabelen gevonden op deze Homey.';try{neeCheck()}catch(e){}
+  hy=o;hy._ok=Object.keys(o).some(n=>n.startsWith('DP3_Kids_'));hyMsg=hy._ok?'':'Geen DP3_Kids-variabelen gevonden op deze Homey.';try{neeCheck()}catch(e){}try{belVerwerk()}catch(e){}
  }catch(e){hy={};hyMsg='Goedkeuring niet gekoppeld: '+e.message+(/40[13]/.test(e.message)?' (geef de API-sleutel toestemming voor Logic lezen en Flows starten)':'')}
  if((tab===5||tab===9)&&!['INPUT','SELECT'].includes(document.activeElement&&document.activeElement.tagName))render();
 }
@@ -956,7 +958,7 @@ async function klus(i,j){
 // ===== beloning kopen: popup =====
 let kpop=null;
 function kpopSluit(){if(kpop&&kpop.t!=='nee'){kpend=null;kpSave()}kpop=null;kpopToon()}
-function koopVraag(i,w){const x=WINKEL[w],t=totaal(i);kpop=t<x[2]?{t:'weinig',i,w,nog:x[2]-t,heeft:t}:{t:'vraag',i,w};if(kpop.t==='vraag'){kpend={i,w,t:Date.now(),n:0};kpSave()}kpopToon()}
+function koopVraag(i,w){const x=WINKEL[w],t=totaal(i);if(t<x[2]){kpop={t:'weinig',i,w,nog:x[2]-t,heeft:t};kpopToon()}else belVraag(i,w)}
 function kpopJa(){if(!kpop)return;const {i,w}=kpop,x=WINKEL[w],c=KIDS[i];kpopSluit();koop(i,w);toast('✅ '+c.naam+': '+x[1]+' goedgekeurd (-'+x[2]+' ★)',6000)}
 
 // ===== herinnering als goedkeuring blijft liggen =====
@@ -1015,22 +1017,45 @@ function neeCheck(){if(!hy._ok||kpop)return;let seen={};try{seen=JSON.parse(loca
   if(hyStat(i,j)==='nee'&&!seen[k]){seen[k]=1;try{localStorage.neeseen=JSON.stringify(seen)}catch(e){}kpop={t:'nee',i,j};kpopToon();return}}}
 function oudPunten(i,n,naam){oud.unl=Date.now()+6e5;ks.k[i].p+=n;ks.log=ks.log||[];ks.log.unshift({i,n,naam:naam||'',t:Date.now()});ks.log=ks.log.slice(0,30);keep();render()}
 function oudExtra(i){const nm=(document.getElementById('oxn'+i).value||'').trim(),p=Number(document.getElementById('oxp'+i).value);if(!nm||!p){toast('Vul een naam en punten in',3000);return}oudPunten(i,p,nm)}
-async function wachtRemind(){if(!hy._ok)return;const w=oudWacht();if(!w.length)return;const nu=Date.now(),oudste=Math.min(...w.map(x=>Date.parse(x.c)||nu));let last=0;try{last=Number(localStorage.kplast||0)}catch(e){}
+async function wachtRemind(){if(!hy._ok)return;const w=oudWacht().concat(belWacht().map(r=>({c:r.t})));if(!w.length)return;const nu=Date.now(),oudste=Math.min(...w.map(x=>Date.parse(x.c)||nu));let last=0;try{last=Number(localStorage.kplast||0)}catch(e){}
  if(nu-oudste<20*60e3||nu-last<30*60e3)return;try{localStorage.kplast=nu}catch(e){}try{await api('flow/flow/'+KP_FLOW+'/trigger',{method:'POST',body:'{}'})}catch(e){}}
 setInterval(wachtRemind,60000);setInterval(()=>{if(typeof hyLaad==='function')hyLaad()},30000);
 function ouderPagina(){
  const L=hy._ok,w=oudWacht(),g=oudGeschied(),td=vandaagIso(),dm=d=>d.slice(8,10)+'-'+d.slice(5,7);
  const knop=(x,p,ic,tt)=>`<button class="owb" title="${tt}" onclick="oudBeoordeel(${x.i},${x.j},'${x.d}',${p})">${ic}</button>`;
+ const bw=belWacht(),cb=bw.length?`<div class="card ow"><div class="sk"><h2>🎁 Beloning aangevraagd</h2><small>${bw.length}</small></div>${bw.map(r=>{const c=KIDS[r.i],x=WINKEL[r.w],ok=totaal(r.i)>=x[2];return `<div class="owr" style="--k:${c.kleur}"><img src="${c.foto}" alt=""><div class="owt"><b>${x[0]} ${esc(x[1])}</b><span>${esc(c.naam)} · ${x[2]} ★ · heeft ${Math.round(totaal(r.i)*10)/10} ★${ok?'':' (te weinig)'}</span></div><button class="owb" title="Mag" onclick="belBeslis('${r.id}',true)">✅</button><button class="owb" title="Mag niet" onclick="belBeslis('${r.id}',false)">❌</button></div>`}).join('')}</div>`:'';
  const c1=`<div class="card ow"><div class="sk"><h2>⏳ Wacht op goedkeuring</h2><small>${w.length}</small></div>${!L?'<div class="owm">Koppel Homey (tabblad Huis) om klusjes te beoordelen.</div>':w.length?w.map(x=>{const c=KIDS[x.i],t=c.klusjes[x.j];return `<div class="owr" style="--k:${c.kleur}"><img src="${c.foto}" alt=""><div class="owt"><b>${t[0]} ${esc(t[1])}</b><span>${esc(c.naam)} · ${dm(x.d)} · +${x.p} ★</span></div>${knop(x,100,'✅','Goed')}${knop(x,50,'⚠️','Half goed (de helft van de punten)')}${knop(x,0,'❌','Nog niet goed: kind doet het opnieuw')}</div>`}).join(''):'<div class="owm">Niets te beoordelen 🎉</div>'}<div class="owl">✅ goed, alle punten · ⚠️ half, de helft van de punten · ❌ nog niet goed: het kind krijgt de melding om terug te gaan naar de klus</div></div>`;
  const cf=oud.conf?`<div class="owcf">${esc(KIDS[oud.conf.i].naam)} – ${esc(KIDS[oud.conf.i].klusjes[oud.conf.j][1])} als gedaan invoeren (+${KIDS[oud.conf.i].klusjes[oud.conf.j][4]} ★)?<br><button class="owk" onclick="oudBeoordeel(${oud.conf.i},${oud.conf.j},'${td}',100)">✅ Ja, invoeren</button><button class="owk" onclick="oud.conf=null;render()">Annuleren</button></div>`:'';
  const c2=`<div class="card ow"><div class="sk"><h2>🏠 Klusjes vandaag</h2><small>tik op een leeg klusje om het zelf in te voeren</small></div>${cf}${KIDS.map((c,i)=>`<h4 style="color:${c.kleur}">${esc(c.naam)}</h4><div class="owg">${c.klusjes.map((t,j)=>{const s=L?hyStat(i,j):'';return `<button class="owc ${s?'s-'+s:''}" ${s&&s!=='nee'?'disabled':''} onclick="oud.conf={i:${i},j:${j}};render()"><b>${s==='ok'?'✅':s==='wacht'?'⏳':s==='nee'?'❌':t[0]}</b>${esc(t[1])}<br>+${t[4]} ★</button>`}).join('')}</div>`).join('')}<h4>Laatst beoordeeld</h4>${g.length?g.map(x=>`<div class="owh"><span>${dm(x.d)}</span><span>${x.pct===100?'✅':x.pct===50?'⚠️':'❌'} ${esc(KIDS[x.i].naam)} · ${esc(KIDS[x.i].klusjes[x.j][1])} · ${x.aw>0?'+'+x.aw+' ★':'0 ★'}</span></div>`).join(''):'<div class="owm">Nog niets beoordeeld.</div>'}</div>`;
  const lg=(ks.log||[]).slice(0,8);
  const c3=`<div class="card ow"><div class="sk"><h2>⭐ Punten</h2></div>${KIDS.map((c,i)=>`<div class="ows"><img src="${c.foto}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover"><b style="color:${c.kleur}">${esc(c.naam)}</b><em>${Math.round(totaal(i)*10)/10} ★</em><button class="owk" onclick="oudPunten(${i},-5,'Correctie')">−5</button><button class="owk" onclick="oudPunten(${i},5,'Correctie')">+5</button></div><div class="owf"><input id="oxn${i}" placeholder="Extra klus of bonus" maxlength="40"><input id="oxp${i}" class="p" type="number" placeholder="★"><button class="owk" onclick="oudExtra(${i})">➕</button></div>`).join('')}<h4>Handmatig geboekt</h4>${lg.length?lg.map(x=>`<div class="owh"><span>${new Date(x.t).toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit'})}</span><span>${esc(KIDS[x.i].naam)} · ${esc(x.naam||'punten')} · ${x.n>0?'+':''}${x.n} ★</span></div>`).join(''):'<div class="owm">Nog niets handmatig geboekt.</div>'}<div class="owf" style="margin-top:14px"><button class="owk" onclick="tab=5;render()">← Terug naar Kids</button><button class="owk" onclick="oud.st='nieuw';oud.inv='';oud.msg='';oPinToon()">🔑 Pincode wijzigen</button></div></div>`;
- return `<div class="een kk"><div class="kol">${c1}</div><div class="kol">${c2}</div><div class="kol">${c3}</div></div>`}
+ return `<div class="een kk"><div class="kol">${cb}${c1}</div><div class="kol">${c2}</div><div class="kol">${c3}</div></div>`}
+
+// ===== beloning aanvragen via ouderpagina + push =====
+const BEL_VAR='Dashboard_Beloningen',BEL_MSG='Dashboard_BelMelding';
+const belLijst=()=>{try{const a=JSON.parse(hy[BEL_VAR]||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const belWacht=()=>belLijst().filter(r=>r.s==='wacht');
+async function belVraag(i,w){
+ if(!hy._ok||!hyId[BEL_VAR]||!hyId[BEL_MSG]){kpop={t:'vraag',i,w};kpend={i,w,t:Date.now(),n:0};kpSave();kpopToon();return}
+ const l=belLijst(),x=WINKEL[w],c=KIDS[i];
+ if(l.some(r=>r.i===i&&r.w===w&&r.s==='wacht')){kpop={t:'aanvraag',i,w};kpopToon();return}
+ const r={id:Date.now().toString(36),i,w,s:'wacht',t:new Date().toISOString()};l.push(r);
+ try{await varZet(BEL_VAR,JSON.stringify(l.slice(-30)));await varZet(BEL_MSG,c.naam+' wil '+x[1]+' ('+x[2]+' ★). Goedkeuren op het dashboard: Kids, Ouders. ['+r.id+']');
+  kpop={t:'aanvraag',i,w};kpopToon()}catch(e){toast('Aanvragen mislukt: '+e.message,8000)}}
+async function belBeslis(id,ja){oud.unl=Date.now()+6e5;const l=belLijst(),r=l.find(x=>x.id===id);if(!r)return;
+ if(ja&&totaal(r.i)<WINKEL[r.w][2]){toast(KIDS[r.i].naam+' heeft nu te weinig ★ voor '+WINKEL[r.w][1],6000);ja=false}
+ r.s=ja?'ja':'nee';r.b=new Date().toISOString();
+ try{await varZet(BEL_VAR,JSON.stringify(l))}catch(e){toast('Opslaan mislukt: '+e.message,8000);return}
+ belVerwerk();render()}
+function belVerwerk(){let done={};try{done=JSON.parse(localStorage.beldone||'{}')}catch(e){}let ch=false;
+ for(const r of belLijst()){if(r.s==='wacht'||done[r.id]||!r.b||Date.now()-Date.parse(r.b)>48*36e5)continue;done[r.id]=1;ch=true;const x=WINKEL[r.w],c=KIDS[r.i];
+  if(r.s==='ja'){ks.k[r.i].p-=x[2];keep();toast('🎉 '+c.naam+' mag '+x[1]+'! (-'+x[2]+' ★)',12000)}else toast('😕 '+c.naam+': '+x[1]+' mag nu niet',12000)}
+ if(ch){try{localStorage.beldone=JSON.stringify(done)}catch(e){}if(tab===5||tab===9)render()}}
 function kpopToon(){let e=document.getElementById('kpop');if(!e){e=document.createElement('div');e.id='kpop';document.body.appendChild(e)}
  if(!kpop){e.className='';e.innerHTML='';return}
  const x=WINKEL[kpop.w],c=KIDS[kpop.i];e.className='aan';
  if(kpop.t==='nee'){const t=KIDS[kpop.i].klusjes[kpop.j];e.innerHTML=`<div class="kpc"><div class="kpi">🙈</div><h3>Nog niet goed</h3><p>${esc(c.naam)}, ga nog eens terug naar je klus<br><b>${t[0]} ${esc(t[1])}</b>.<br>Deze is nog niet goed.</p><div class="kpb"><button onclick="kpopSluit()">OK</button><button class="ja" onclick="kluOpnieuw(${kpop.i},${kpop.j})">Nu gedaan ✔</button></div></div>`;return}
+ if(kpop.t==='aanvraag'){const x=WINKEL[kpop.w];e.innerHTML=`<div class="kpc"><div class="kpi">${x[0]}</div><h3>Aangevraagd!</h3><p>${esc(c.naam)}, mama of papa kijken of je <b>${esc(x[1])}</b> mag hebben.</p><div class="kpb"><button class="ja" onclick="kpopSluit()">OK</button></div></div>`;return}
  e.innerHTML=kpop.t==='weinig'?`<div class="kpc"><div class="kpi">😢</div><h3>Te weinig punten</h3><p>${esc(c.naam)} heeft ${kpop.heeft} ★.<br>${x[0]} ${esc(x[1])} kost ${x[2]} ★.</p><b class="kpn">Nog ${kpop.nog} ★ nodig</b><button onclick="kpopSluit()">OK</button></div>`
  :`<div class="kpc"><div class="kpi">${x[0]}</div><h3>Ouders: akkoord?</h3><p>${esc(c.naam)} wil <b>${esc(x[1])}</b> kopen voor ${x[2]} ★.</p><div class="kpb"><button class="nee" onclick="kpopSluit()">Nee</button><button class="ja" onclick="kpopJa()">Ja</button></div></div>`}
 function koop(i,w){if(totaal(i)>=WINKEL[w][2]){ks.k[i].p-=WINKEL[w][2];kies=-1;keep();render()}}
@@ -1100,7 +1125,7 @@ function zwem(){
 function kids(){
  fresh();
  const kol=i=>`<div class="kol">${kidKop(i)}${i===0?kidHuiswerk(0):''}${kidVraag(i)}${kidTaken(i)}${i===1?kidHuiswerk(1):''}${kidBanner(i,false)}</div>`;
- return `<div class="een kk">${kol(0)}${kol(1)}<div class="kol">${winkel()}${zwem()}</div></div>${vpopHtml()}<button class="oudk" onclick="oudOpen()">🔒 Ouders</button>`;
+ return `<div class="een kk">${kol(0)}${kol(1)}<div class="kol">${winkel()}${zwem()}</div></div>${vpopHtml()}<button class="oudk" onclick="oudOpen()">🔒 Ouders${(()=>{const n=(hy._ok?oudWacht().length+belWacht().length:0);return n?`<b>${n}</b>`:''})()}</button>`;
 }
 
 const find=c=>list(c)[0];
