@@ -204,9 +204,22 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 #dbp div{background:#16202e;border:2px solid #ffd54a;border-radius:28px;padding:40px 64px;text-align:center;box-shadow:0 0 60px #ffd54a88;animation:dbk 1s infinite alternate}
 #dbp b{font-size:64px;display:block}#dbp span{font-size:26px}#dbp small{display:block;margin-top:10px;opacity:.6}
 @keyframes dbk{to{box-shadow:0 0 110px #ffd54acc}}
+
+.sec{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.sec .sbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sec .sbar .card{padding:8px 12px}
+.sec .shub{display:flex;gap:6px;align-items:center;flex:1}.sec .shub b{margin-right:4px}
+.sec button.sb{border:1px solid #ffffff22;background:#ffffff0d;color:inherit;border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.sec button.sb.act{background:#2fd27a33;border-color:#2fd27a;box-shadow:0 0 10px #2fd27a55}.sec button.sb.al{background:#ff4d4d33;border-color:#ff4d4d}
+.sec .scams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.sec .scam{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:0;overflow:hidden}
+.sec .scam h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:6px}.sec .scam h3 small{opacity:.6;font-weight:400}
+.sec .simg{flex:1;min-height:90px;border-radius:12px;background:#0006 center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;opacity:.95;cursor:pointer;padding:8px}
+.sec .simg.leeg{opacity:.55}
+.sec .sch{display:flex;gap:5px;flex-wrap:wrap}.sec .sch span{font-size:12px;padding:3px 8px;border-radius:99px;background:#ffffff12}.sec .sch .on{background:#ff9f1c;color:#1a1200;font-weight:600}
+.sec .sfout{color:#ff8a8a;font-size:12px}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 15:10</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 16:00</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1141,9 +1154,9 @@ const homelab=()=>{
  <div class="hlts">${tiles}</div>
  <div class="hlr"><div class="card"><h2>Batterijen <small>${laag.length} van ${B.length} onder 25%</small></h2>${bat}</div><div class="card hlsc"><h2>Aandacht <small>${off.length} offline</small></h2>${aand}${ngl.length?`<h2 style="margin-top:10px"><small>Genegeerd (${ngl.length})</small></h2>`+ngl.map(d=>`<div class="hlb"><span class="hln" style="opacity:.5">${esc(d.name)}</span><small onclick="hlNegeer('${d.id}',0)" style="cursor:pointer;text-decoration:underline">terug</small></div>`).join(''):''}</div></div>
  <div class="hlr"><div class="card"><h2>🌐 UniFi · netwerk en internet</h2>${unifi()}</div></div></div>`};
-const HTABS=[[0,'Overzicht'],[1,'Kamers'],[2,'Energie'],[3,'HomeLab']];
-function huisWrap(){const x=hsub,c=x===0?huis():x===1?kamers():x===2?energie():x===4?huisInst():homelab();
- return `<div class="hwrap"><div class="hpil">${HTABS.map(([i,n])=>`<button class="${i===x?'act':''}" onclick="hsub=${i};if(${i}===3)hlLaad();if(${i}===2)enLaad();render()">${n}</button>`).join('')}</div><div class="hbody">${c}</div></div>`}
+const HTABS=[[0,'Overzicht'],[1,'Kamers'],[2,'Energie'],[3,'HomeLab'],[5,'Security']];
+function huisWrap(){const x=hsub,c=x===0?huis():x===1?kamers():x===2?energie():x===4?huisInst():x===5?security():homelab();
+ return `<div class="hwrap"><div class="hpil">${HTABS.map(([i,n])=>`<button class="${i===x?'act':''}" onclick="hsub=${i};if(${i}===3)hlLaad();if(${i}===5)secImgLaad();if(${i}===2)enLaad();render()">${n}</button>`).join('')}</div><div class="hbody">${c}</div></div>`}
 function kamers(){
  const all=Object.values(dev);
  const ids=Object.keys(zones).filter(z=>all.some(d=>d.zone===z&&(isLight(d)||val(d,'target_temperature')!=null||(val(d,'measure_temperature')!=null)||d.capabilitiesObj?.speaker_playing)));
@@ -1292,6 +1305,40 @@ function regen(){
  if(RG&&RG.length){const nat=RG.filter(x=>x.v>=40),eerste=nat[0];tx=!eerste?'<b>Droog</b> komende 2 uur':RG[0].v>=40?`<b>Het regent</b> nu`:`<b>Regen vanaf ${eerste.t}</b>`;bars=`<div class="rb">${RG.slice(0,24).map(x=>`<i style="height:${Math.max(5,Math.min(100,x.v/2.2))}%;opacity:${x.v>=40?1:.3}"></i>`).join('')}</div>`}
  return `<div class="card"><div class="rgn" onclick="rrOpen()"><img alt="" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=200&h=200&t=${Math.floor(Date.now()/300000)}" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 style="margin:0 0 4px">🌧️ Regen</h2><p>${tx}</p>${bars}</div></div></div>`}
 function rrOpen(){const e=document.getElementById('rrp');e.innerHTML=`<img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=700&h=700&t=${Date.now()}">`;e.classList.add('aan')}
+
+// ===== security (Eufy) =====
+const SNAP={'46f0f0c5-7a18-4720-93d0-8cb4709588f7':'09b5cade-8ce0-43fc-bb35-0b82260cec78','bfe8e152-b301-42d7-b4aa-0935dc9ac53c':'adb1ac22-9a46-45af-b64f-da1184ee7e85','64958687-6611-4a2f-b0a5-2e3a23c54c3c':'1d6cf541-db48-4e21-867b-6cd0e5b335a7'};
+const secEufy=d=>/eufylife/i.test(d.driverId||d.driverUri||'');
+const secCams=()=>Object.values(dev).filter(d=>secEufy(d)&&d.capabilitiesObj?.onoff);
+const secHub=()=>Object.values(dev).find(d=>secEufy(d)&&d.capabilitiesObj?.CMD_SET_ARMING&&!d.capabilitiesObj?.onoff);
+let SIM={};
+async function secImgLaad(){try{if(typeof M!=='undefined'&&M)return;if(!auth.key)return;
+ const r=await api('images/image/');const im=Array.isArray(r)?r:Object.values(r||{});
+ for(const d of secCams()){const mine=im.filter(x=>String(x.ownerUri||'').includes(d.id));if(!mine.length)continue;
+  const x=mine.find(y=>/snapshot/i.test((y.id||'')+(y.title||'')+(y.name||'')))||mine[mine.length-1];
+  const u=x.url||('/api/image/'+x.id);const key=u+(x.updatedAt||x.lastUpdated||'');if(SIM[d.id]&&SIM[d.id].key===key&&Date.now()-SIM[d.id].t<45000)continue;
+  try{const rs=await fetch(auth.url+u+(u.includes('?')?'&':'?')+'t='+Date.now(),{headers:{Authorization:'Bearer '+auth.key}});if(!rs.ok)continue;const b=await rs.blob();if(SIM[d.id]&&SIM[d.id].src)URL.revokeObjectURL(SIM[d.id].src);SIM[d.id]={key,src:URL.createObjectURL(b),t:Date.now()}}catch(e){}}
+ if(tab===4&&hsub===5)render()}catch(e){}}
+setInterval(()=>{if(tab===4&&hsub===5)secImgLaad()},60000);
+async function secSnap(id){const f=SNAP[id];if(!f){toast('Geen snapshot-flow voor dit apparaat',4000);return}
+ try{await api('flow/flow/'+f+'/trigger',{method:'POST',body:'{}'});toast('📷 Snapshot wordt gemaakt…',4000);setTimeout(secImgLaad,6000);setTimeout(secImgLaad,14000)}catch(e){toast('Snapshot mislukt: '+e.message,6000)}}
+function secBig(id){const s=SIM[id];if(!s)return;const e=document.getElementById('rrp');e.innerHTML=`<img alt="" src="${s.src}">`;e.classList.add('aan')}
+function secAlles(){const l=secCams().filter(d=>!val(d,'onoff'));l.forEach(d=>set(d.id,'onoff',true));toast(l.length?'✅ '+l.length+' camera’s geactiveerd':'Alle camera’s staan al aan',4000)}
+function security(){
+ const cams=secCams(),hub=secHub();
+ if(!cams.length&&!hub)return `<div class="card"><h2>Security</h2><p>Geen Eufy-apparaten gevonden. Koppel je Homey Pro op het tabblad Overzicht.</p></div>`;
+ const arm=hub?val(hub,'CMD_SET_ARMING'):null,al=hub&&val(hub,'alarm_generic');
+ const AM=[['home','🏠 Thuis'],['away','🚪 Afwezig'],['schedule','🕒 Schema'],['disarmed','⏸️ Uit']];
+ const nOff=cams.filter(d=>!val(d,'onoff')).length;
+ const chip=(d,c,t)=>val(d,c)!=null?`<span class="${val(d,c)===true?'on':''}">${t}</span>`:'';
+ return `<div class="sec"><div class="sbar"><div class="card shub">${hub?`<b>🛡️ ${esc(hub.name.trim())}</b>${AM.map(([k,t])=>`<button class="sb ${arm===k?'act':''}" onclick="set('${hub.id}','CMD_SET_ARMING','${k}')">${t}</button>`).join('')}${al?'<button class="sb al">🚨 Alarm</button>':''}`:'<b>🛡️ Eufy</b>'}</div>
+  <button class="sb ${nOff?'':'act'}" onclick="secAlles()">${nOff?'Activeer alle camera’s ('+nOff+' uit)':'✅ Alle camera’s actief'}</button></div>
+  <div class="scams">${cams.map(d=>{const s=SIM[d.id],bat=val(d,'measure_battery'),t=val(d,'measure_temperature'),on=val(d,'onoff'),lamp=val(d,'CMD_SET_FLOODLIGHT_MANUAL_SWITCH');
+   return `<div class="card scam"><h3><span>${d.class==='doorbell'?'🔔':'📹'} ${esc(d.name)}</span><small>${esc(zones[d.zone]?.name||'')}</small></h3>
+   ${d.available===false?`<div class="sfout">⚠️ ${esc(d.unavailableMessage||'Niet verbonden')}</div>`:''}
+   <div class="simg ${s?'':'leeg'}" ${s?`style="background-image:url(${s.src})" onclick="secBig('${d.id}')"`:`onclick="secSnap('${d.id}')"`}>${s?'':'Nog geen beeld. Tik voor snapshot.'}</div>
+   <div class="sch">${bat!=null?`<span class="${bat<25?'on':''}">🔋 ${nl(bat,0)}%</span>`:''}${t!=null?`<span>🌡️ ${nl(t,0)}°</span>`:''}${chip(d,'NTFY_MOTION_DETECTION','🏃 Beweging')}${chip(d,'NTFY_FACE_DETECTION','🧍 Persoon')}${chip(d,'NTFY_PET_DETECTED','🐾 Huisdier')}${chip(d,'NTFY_PRESS_DOORBELL','🔔 Bel')}</div>
+   <div class="sch"><button class="sb ${on?'act':''}" onclick="set('${d.id}','onoff',${!on})">${on?'Aan':'Uit'}</button><button class="sb" onclick="secSnap('${d.id}')">📷 Snapshot</button>${lamp!=null?`<button class="sb ${lamp?'act':''}" onclick="set('${d.id}','CMD_SET_FLOODLIGHT_MANUAL_SWITCH',${!lamp})">💡 Lamp</button>`:''}</div></div>`}).join('')}</div></div>`}
 tick();achtergrond();load();weather();
 let datum=new Date().toDateString();
 setInterval(()=>{tick();if(datum!==new Date().toDateString()){datum=new Date().toDateString();achtergrond();render()}},1000);setInterval(weather,9e5);setInterval(zwemLaad,6e5);setTimeout(zwemLaad,3000);setInterval(hyLaad,15000);setTimeout(hyLaad,2500);
