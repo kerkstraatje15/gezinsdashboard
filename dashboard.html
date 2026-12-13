@@ -185,9 +185,28 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .kk .tg{padding:4px 2px}.kk .tg .ti{font-size:clamp(18px,calc(var(--vh,1vh)*3.4),24px)}.kk .vq{font-size:12px;margin-bottom:4px}.kk .vem{font-size:20px}.kk .op{padding:4px 0;font-size:13px}.opts.pic .op{font-size:30px;line-height:1.2}.kk .opts.pic .op{font-size:28px}.lees{font-size:20px}
 .kk .zr{min-height:calc(var(--vh,1vh)*3.6)}.kk .zwem .zt{flex:1;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}.kk .zwem .zr{min-height:0}.kk .zwem{justify-content:flex-start!important}.tg.klaar:disabled{opacity:1;color:#fff}.kk .kh{gap:10px}.kk .av2{width:calc(var(--vh,1vh)*11);height:calc(var(--vh,1vh)*11)}.kk .tg{min-height:0}.kk .ban{padding:6px 12px}.kk .av3{width:40px;height:40px}.kk .bp{margin-top:0}.kk .leg{margin-bottom:4px}.kk .bt{font-size:17px}.kk .av3{width:52px;height:52px}
 }
+
+/* nachtstand, scenes, deurbel, waarschuwingen, thuis, regen */
+#nsd{position:fixed;inset:0;background:#000;z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;color:#ffffff40}
+#nsd.aan{display:flex}#nsd b{font-size:72px;font-weight:300;letter-spacing:2px}#nsd small{font-size:14px;margin-top:4px}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sc button{border:1px solid #ffffff22;background:#ffffff0d;color:inherit;border-radius:14px;padding:5px 2px;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.sc button span{font-size:22px;line-height:1}.sc button:active{background:#ffffff2a}
+.thm{display:flex;gap:8px;flex-wrap:wrap}.thm div{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#ffffff0d;border:1px solid #ffffff22;font-size:13px}
+.thm div.in{border-color:#3ddc84;box-shadow:0 0 10px #3ddc8466}.thm div.uit{opacity:.5}.thm i{width:8px;height:8px;border-radius:50%;background:#888}.thm .in i{background:#3ddc84}
+.rgn{display:flex;gap:10px;align-items:center;cursor:pointer}.rgn img{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#ffffff10;flex:none}
+.rgn .rb{display:flex;align-items:flex-end;gap:2px;height:40px;margin-top:4px}.rgn .rb i{flex:1;background:#4aa8ff;border-radius:2px 2px 0 0;min-height:2px}
+.rgn p{margin:0;font-size:13px}.rgn p b{font-size:15px}
+#rrp{position:fixed;inset:0;z-index:150;background:#000d;display:none;align-items:center;justify-content:center}#rrp.aan{display:flex}#rrp img{max-width:92vw;max-height:92vh;border-radius:16px}
+#wrb{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#wrb div{pointer-events:auto;background:#ff9f1ce6;color:#1a1200;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:600;box-shadow:0 4px 18px #0008;cursor:pointer}
+#dbp{position:fixed;inset:0;z-index:180;background:#000c;display:none;align-items:center;justify-content:center}#dbp.aan{display:flex}
+#dbp div{background:#16202e;border:2px solid #ffd54a;border-radius:28px;padding:40px 64px;text-align:center;box-shadow:0 0 60px #ffd54a88;animation:dbk 1s infinite alternate}
+#dbp b{font-size:64px;display:block}#dbp span{font-size:26px}#dbp small{display:block;margin-top:10px;opacity:.6}
+@keyframes dbk{to{box-shadow:0 0 110px #ffd54acc}}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 13:45</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 15:10</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1156,7 +1175,7 @@ function kamers(){
 function view(){
  if(tab===5)return kids();
  if(tab===0){
-  return `<div class="een"><div class="kol">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}</div><div class="kol">${weer().replace('class="card ','class="card fl wr ')}${card('Agenda',agenda())}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card fl vb')}</div></div>`;
+  return `<div class="een"><div class="kol">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}</div><div class="kol">${weer().replace('class="card ','class="card fl wr ')}${scenes()}${regen()}${card('Agenda',agenda())}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card fl vb')}</div></div>`;
  }
  if(tab===1){hsub=1;tab=4}
  if(tab===6)return menuPagina();
@@ -1206,7 +1225,7 @@ function render(){
  $('nav').innerHTML=NAV.map(([i,ic,nm])=>`<button class="${(i===tab||(i===-1&&(tab===6||tab===7)))?'act':''}" onclick="${i===-1?'meer=!meer;render()':'meer=false;tab='+i+';if(tab===5){zwemLaad();hyLaad()}render()'}"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')+(meer?`<div class="meer">${[[6,'🍽️','Menu'],[7,'🎵','Muziek']].map(([i,ic,nm])=>`<button class="${i===tab?'act':''}" onclick="meer=false;tab=${i};if(${i}===7)spoOpen();render()"><span class="ni">${ic}</span><span class="nt">${nm}</span></button>`).join('')}</div>`:'');
  document.body.classList.toggle('een',tab===0||tab===5||tab===1||tab===6||tab===4||tab===7);document.body.classList.toggle('kidsmode',tab===5);
  $('main').innerHTML=view();
- syncAft();
+ syncAft();wrUpdate();
 }
 function syncAft(){const a=document.querySelector('.een .aftel'),c=document.querySelector('.een .airco');if(a&&c){const h=c.getBoundingClientRect().height/(window.visualViewport&&document.documentElement.classList.contains('zm')?(+getComputedStyle(document.documentElement).getPropertyValue('--zs')||1):1);if(h>40){a.style.height=h+'px';a.style.minHeight='0';const v=document.querySelector('.een .vsm');if(v){v.style.height=h+'px';v.style.minHeight='0'}}}}
 addEventListener('resize',()=>syncAft());
@@ -1220,6 +1239,59 @@ async function weather(){
  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CFG.lat}&longitude=${CFG.lon}&current=temperature_2m`)).json();
  wx=j.current.temperature_2m;render()}catch(e){}
 }
+
+// ===== nachtstand =====
+let NSt=Date.now();const NSU=[22,6];
+function nsNacht(){const h=new Date().getHours();return h>=NSU[0]||h<NSU[1]}
+function nsCheck(){const e=document.getElementById('nsd');if(!e)return;const aan=nsNacht()&&Date.now()-NSt>120000&&!/[?&]ns=0/.test(location.search);
+ if(aan){const d=new Date();e.innerHTML='<b>'+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})+'</b><small>tik om te wekken</small>'}e.classList.toggle('aan',aan)}
+['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{NSt=Date.now();nsCheck()},true));setInterval(nsCheck,5000);
+// ===== scenes =====
+function scLichtUit(zn){Object.values(dev).filter(d=>isLight(d)&&val(d,'onoff')&&(!zn||zn(zones[d.zone]?.name||''))).forEach(d=>set(d.id,'onoff',false))}
+function scAircoUit(){Object.values(dev).filter(d=>d.capabilitiesObj?.ac_mode&&val(d,'ac_mode')!=='OFF').forEach(d=>acSet(d.id,'ac_mode','OFF'))}
+function scMuziekUit(){Object.values(dev).filter(d=>(d.virtualClass||d.class)==='speaker'&&d.capabilitiesObj?.speaker_playing&&val(d,'speaker_playing')).forEach(d=>set(d.id,'speaker_playing',false));try{if(typeof spoTok==='function'&&SPN&&SPN.is_playing)spoCtl('pause')}catch(e){}}
+function scene(n){
+ if(n==='nacht'){scLichtUit();scAircoUit();scMuziekUit();toast('🌙 Welterusten, slaap lekker!',4000)}
+ else if(n==='weg'){scLichtUit();scAircoUit();scMuziekUit();toast('🚪 Fijne dag! Alles is uit.',4000)}
+ else if(n==='film'){scLichtUit(z=>!/woonkamer/i.test(z));Object.entries(zones).filter(([k,z])=>/woonkamer/i.test(z.name)).forEach(([k])=>zoneDim(k,0.12));toast('🎬 Filmstand: woonkamer gedimd',4000)}
+ else if(n==='uit'){scLichtUit();toast('💡 Alle lampen uit',3000)}
+}
+const scenes=()=>`<div class="card">${thuis()}<div class="sc"><button onclick="scene('nacht')"><span>🌙</span>Welterusten</button><button onclick="scene('weg')"><span>🚪</span>Ik ga weg</button><button onclick="scene('film')"><span>🎬</span>Film</button><button onclick="scene('uit')"><span>💡</span>Alles uit</button></div></div>`;
+// ===== wie is thuis =====
+let PRES=null;
+async function presLaad(){try{if(typeof M!=='undefined'&&M)return;if(!auth.key)return;const u=await api('users/user/');PRES=Object.values(u||{}).map((x,i)=>({n:x.name||x.displayName||(x.email?x.email.split('@')[0]:'Persoon '+(i+1)),p:!!x.present,s:!!x.asleep}));render()}catch(e){}}
+const thuis=()=>PRES&&PRES.length?`<div class="thm" style="margin-bottom:8px">${PRES.map(x=>`<div class="${x.p?'in':'uit'}"><i></i>${esc(x.n)}${x.s?' 💤':''}</div>`).join('')}</div>`:'';
+setInterval(presLaad,30000);setTimeout(presLaad,3000);
+// ===== deurbel =====
+let DBL=null;
+function dbBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=i?660:880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.5);o.start(c.currentTime+t);o.stop(c.currentTime+t+.55)})}catch(e){}}
+function dbToon(w){const e=document.getElementById('dbp');if(!e)return;e.innerHTML=`<div><b>🔔</b><span>Er staat iemand aan de deur</span><small>${esc(w||'')} · tik om te sluiten</small></div>`;e.classList.add('aan');dbBeep();clearTimeout(window.__dbt);window.__dbt=setTimeout(()=>e.classList.remove('aan'),60000)}
+async function dbPoll(){try{if(typeof M!=='undefined'&&M)return;if(!auth.key)return;const lv=await api('logic/variable/');const q=(Array.isArray(lv)?lv:Object.values(lv||{})).find(x=>x.name==='Dashboard_Deurbel');if(!q)return;const v=q.value==null?'':String(q.value);if(DBL===null){DBL=v;return}if(v&&v!==DBL){DBL=v;dbToon(v)}else DBL=v}catch(e){}}
+setInterval(dbPoll,6000);setTimeout(dbPoll,2000);
+// ===== waarschuwingen =====
+const WK={},WD={};
+function wrLijst(){
+ const w=[],all=Object.values(dev);
+ const buiten=(()=>{const h=list('measure_temperature').find(d=>/outdoor|buiten/i.test(d.name));return h?val(h,'measure_temperature'):wx})();
+ all.filter(d=>d.capabilitiesObj?.alarm_contact&&val(d,'alarm_contact')===true).forEach(d=>{const k='c'+d.id;if(buiten!=null&&buiten<12&&!WD[k])w.push([k,`🥶 ${d.name} staat open (${nl(buiten,0)}° buiten)`])});
+ all.filter(d=>/wasmachine|droger|vaatwas|afwasmachine/i.test(d.name)&&d.capabilitiesObj?.measure_power).forEach(d=>{const p=Number(val(d,'measure_power'))||0,s=WK[d.id]=WK[d.id]||{};
+  if(p>8){s.act=true;s.klaar=0}else if(s.act&&p<3){s.act=false;s.klaar=Date.now()}
+  if(s.klaar)w.push(['w'+d.id,`🧺 ${d.name} is klaar`,()=>{s.klaar=0}])});
+ const u=new Date().getHours();
+ if(u>=9&&u<16)all.filter(d=>isLight(d)&&val(d,'onoff')&&/tuin|terras|achterdeur|buiten/i.test(d.name+' '+(zones[d.zone]?.name||''))).forEach(d=>{const k='t'+d.id;if(!WD[k])w.push([k,`💡 ${d.name} brandt nog overdag`])});
+ return w;
+}
+function wrKlik(i){const x=window.__wr[i];if(!x)return;if(x[2])x[2]();else WD[x[0]]=1;wrUpdate()}
+function wrUpdate(){const e=document.getElementById('wrb');if(!e)return;window.__wr=wrLijst();e.innerHTML=window.__wr.map((x,i)=>`<div onclick="wrKlik(${i})">${esc(x[1])}</div>`).join('')}
+// ===== regenradar =====
+let RG=null;
+async function regenLaad(){try{const r=await fetch(`https://gpsgadget.buienradar.nl/data/raintext?lat=${CFG.lat}&lon=${CFG.lon}`);const t=await r.text();RG=t.trim().split(/\r?\n/).map(l=>{const [v,tm]=l.split('|');return{mm:Math.pow(10,(Number(v)-109)/32),v:Number(v),t:tm}}).filter(x=>x.t);render()}catch(e){}}
+setInterval(regenLaad,300000);setTimeout(regenLaad,3500);
+function regen(){
+ let tx='Tik voor regenradar',bars='';
+ if(RG&&RG.length){const nat=RG.filter(x=>x.v>=40),eerste=nat[0];tx=!eerste?'<b>Droog</b> komende 2 uur':RG[0].v>=40?`<b>Het regent</b> nu`:`<b>Regen vanaf ${eerste.t}</b>`;bars=`<div class="rb">${RG.slice(0,24).map(x=>`<i style="height:${Math.max(5,Math.min(100,x.v/2.2))}%;opacity:${x.v>=40?1:.3}"></i>`).join('')}</div>`}
+ return `<div class="card"><div class="rgn" onclick="rrOpen()"><img alt="" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=200&h=200&t=${Math.floor(Date.now()/300000)}" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 style="margin:0 0 4px">🌧️ Regen</h2><p>${tx}</p>${bars}</div></div></div>`}
+function rrOpen(){const e=document.getElementById('rrp');e.innerHTML=`<img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=700&h=700&t=${Date.now()}">`;e.classList.add('aan')}
 tick();achtergrond();load();weather();
 let datum=new Date().toDateString();
 setInterval(()=>{tick();if(datum!==new Date().toDateString()){datum=new Date().toDateString();achtergrond();render()}},1000);setInterval(weather,9e5);setInterval(zwemLaad,6e5);setTimeout(zwemLaad,3000);setInterval(hyLaad,15000);setTimeout(hyLaad,2500);
