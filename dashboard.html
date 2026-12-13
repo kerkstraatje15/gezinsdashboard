@@ -121,7 +121,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding
 .spoflr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.spofl{display:flex;align-items:center;gap:8px;text-align:left;padding:12px;border-radius:14px;font-size:14px}.spofl span{font-size:26px}
 .spokop{max-width:760px;margin:0 auto}.spokop ol{padding-left:20px;line-height:1.5}.spokop code{display:block;word-break:break-all;background:#0004;padding:4px 8px;border-radius:8px;margin:4px 0;font-size:12px}
 body.een nav{position:relative;left:auto;bottom:auto;transform:none;margin:8px auto 0;flex:none;align-self:center}body.een{padding-bottom:8px}body.een main{flex:1;min-height:0}
-header{background:linear-gradient(100deg,color-mix(in srgb,var(--ta,#152a52) 78%,#000),color-mix(in srgb,var(--tb,#071020) 78%,#000));border:1px solid color-mix(in srgb,var(--ta,#152a52) 45%,#fff);border-radius:20px;padding:6px 18px;box-shadow:0 2px 14px color-mix(in srgb,var(--ta,#152a52) 60%,transparent)}header #date{opacity:.9}
+header{position:relative;overflow:hidden;min-height:54px;background:linear-gradient(100deg,var(--ha,#17407e),var(--hb,#0a1a38));border:1px solid color-mix(in srgb,var(--ta,#152a52) 45%,#fff);border-radius:20px;padding:6px 18px;box-shadow:0 2px 14px color-mix(in srgb,var(--ta,#152a52) 60%,transparent)}header #date{opacity:.9}#hdrbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}header>*:not(#hdrbg){position:relative;z-index:1;text-shadow:0 1px 5px #000b}
 body.een header{margin:0 0 6px}body.een #groet{font-size:20px;margin:0}body.een header{flex:none;flex-wrap:nowrap;gap:14px}body.een #clock{font-size:44px;line-height:1}body.een .right{font-size:20px}
 body.een #status{margin:0;font-size:12px}body.een #feest{font-size:15px;margin:0}
 body.een main{flex:1;min-height:0}
@@ -186,8 +186,8 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .kk .zr{min-height:calc(var(--vh,1vh)*3.6)}.kk .zwem .zt{flex:1;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}.kk .zwem .zr{min-height:0}.kk .zwem{justify-content:flex-start!important}.tg.klaar:disabled{opacity:1;color:#fff}.kk .kh{gap:10px}.kk .av2{width:calc(var(--vh,1vh)*11);height:calc(var(--vh,1vh)*11)}.kk .tg{min-height:0}.kk .ban{padding:6px 12px}.kk .av3{width:40px;height:40px}.kk .bp{margin-top:0}.kk .leg{margin-bottom:4px}.kk .bt{font-size:17px}.kk .av3{width:52px;height:52px}
 }
 </style></head><body>
-<header><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 12:35</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 12:55</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -347,10 +347,40 @@ function thema(d){
  return [m<3||m===12?'winter':m<6?'lente':m<9?'zomer':'herfst'];
 }
 let proef='';
+// ===== BOVENBALK MET WISSELENDE ACHTERGROND =====
+const HBW=1200,HBH=48;
+const hbN=(n,sd,f)=>Array.from({length:n},(_,i)=>f(i,rn(i*3+sd),rn(i*3+sd+1),rn(i*3+sd+2))).join('');
+const hbSt=(n,sd,c,rmax)=>hbN(n,sd,(i,a,b,d)=>`<circle class="tw" style="animation-delay:-${(d*3).toFixed(1)}s" cx="${(a*HBW).toFixed(0)}" cy="${(b*HBH*.85+2).toFixed(0)}" r="${(.8+d*rmax).toFixed(1)}" fill="${c}"/>`);
+const hbEm=(list,n,sd,op=.5)=>hbN(n,sd,(i,a,b,d)=>`<text x="${(a*HBW).toFixed(0)}" y="${(14+b*30).toFixed(0)}" font-size="${(15+d*13).toFixed(0)}" opacity="${op}">${list[i%list.length]}</text>`);
+const hbHv=(c,y,o=1)=>`<path d="M0 ${HBH} V${y} Q150 ${y-10} 300 ${y+2} T600 ${y} T900 ${y+3} T${HBW} ${y-2} V${HBH}Z" fill="${c}" opacity="${o}"/>`;
+const hbCirc=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const hbZon=(x,y,r,c)=>hbCirc(x,y,r,c)+`<g stroke="${c}" stroke-width="2.4" stroke-linecap="round" opacity=".8">`+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${(x+Math.cos(a)*(r+4)).toFixed(1)}" y1="${(y+Math.sin(a)*(r+4)).toFixed(1)}" x2="${(x+Math.cos(a)*(r+10)).toFixed(1)}" y2="${(y+Math.sin(a)*(r+10)).toFixed(1)}"/>`}).join('')+'</g>';
+const hbSlinger=(cols)=>`<path d="M0 3 Q50 16 100 3 T200 3 T300 3 T400 3 T500 3 T600 3 T700 3 T800 3 T900 3 T1000 3 T1100 3 T1200 3" fill="none" stroke="#ffffff44" stroke-width="1.5"/>`+Array.from({length:24},(_,i)=>`<circle class="tw" style="animation-delay:-${(i%5*.5).toFixed(1)}s" cx="${25+i*50}" cy="${i%2?13:8}" r="3.4" fill="${cols[i%cols.length]}"/>`).join('');
+const hbVlag=(cols)=>`<path d="M0 2 Q300 20 600 4 T1200 2" fill="none" stroke="#ffffff66" stroke-width="1.5"/>`+Array.from({length:26},(_,i)=>{const x=i*46+10,y=3+Math.sin(i/25*Math.PI*2.4)*7+8;return `<polygon points="${x},${y.toFixed(1)} ${x+22},${(y+1).toFixed(1)} ${x+11},${(y+16).toFixed(1)}" fill="${cols[i%cols.length]}"/>`}).join('');
+const hbConf=(n,sd,cols)=>hbN(n,sd,(i,a,b,d)=>`<rect class="tw" style="animation-delay:-${(d*2).toFixed(1)}s" x="${(a*HBW).toFixed(0)}" y="${(b*HBH).toFixed(0)}" width="8" height="4" fill="${cols[i%cols.length]}" transform="rotate(${(d*180).toFixed(0)} ${(a*HBW).toFixed(0)} ${(b*HBH).toFixed(0)})"/>`);
+const hbBurst=(x,y,r,c)=>`<g class="tw" stroke="${c}" stroke-width="2" stroke-linecap="round">`+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,co=Math.cos(a),si=Math.sin(a);return `<line x1="${(x+co*r*.35).toFixed(1)}" y1="${(y+si*r*.35).toFixed(1)}" x2="${(x+co*r).toFixed(1)}" y2="${(y+si*r).toFixed(1)}"/>`}).join('')+'</g>';
+const hbHart=(x,y,k,c)=>`<path class="tw" transform="translate(${x} ${y}) scale(${k})" d="M0 8 C-14 -3 -7 -13 0 -5 C7 -13 14 -3 0 8Z" fill="${c}"/>`;
+const hbBal=(n,sd,cols)=>hbN(n,sd,(i,a,b,d)=>{const x=(a*HBW).toFixed(0),y=(6+b*14).toFixed(0);return `<line x1="${x}" y1="${+y+9}" x2="${x}" y2="${HBH}" stroke="#ffffff55"/><ellipse cx="${x}" cy="${y}" rx="6" ry="8" fill="${cols[i%cols.length]}" opacity=".9"/>`});
+const HB={
+ winter:{bg:['#17407e','#0a1a38'],s:()=>hbSt(40,1,'#fff',1.6)+hbCirc(1110,16,9,'#fff6c9')+hbEm(['🌲','⛄','❄️'],10,5,.45)+hbHv('#e4eeff',40,.95)+hbHv('#c6d6f2',45,.9)},
+ lente:{bg:['#2b8a62','#8a3a84'],s:()=>hbZon(90,17,8,'#ffe27a')+hbEm(['🌸','🌷','🌼','🦋','🐝'],18,7,.7)+hbHv('#3fae6a',41,.95)+hbHv('#2c8a50',46,.9)},
+ zomer:{bg:['#1b95cc','#e6801a'],s:()=>hbZon(1110,19,10,'#ffd84a')+hbEm(['🌴','🍦','🦋','🏖️','🐚'],10,3,.65)+`<path d="M0 ${HBH} V40 Q40 33 80 40 T160 40 T240 40 T320 40 T400 40 T480 40 T560 40 T640 40 T720 40 T800 40 T880 40 T960 40 T1040 40 T1120 40 T1200 40 V${HBH}Z" fill="#0b6e9c" opacity=".85"/>`},
+ herfst:{bg:['#94401a','#3c1a12'],s:()=>hbEm(['🍂','🍁','🍄','🌰','🍂'],26,9,.7)+hbHv('#5a2a12',42,.95)+hbHv('#3a1a10',46,.9)},
+ kerst:{bg:['#10542f','#82141f'],s:()=>hbSlinger(['#ffd24a','#ff4d6d','#6cc4ff','#6ee79a'])+hbSt(26,2,'#fff',1.4)+hbEm(['🎄','⭐','🎁','🔔'],12,4,.6)+hbHv('#e9f1ff',43,.9)},
+ oudjaar:{bg:['#161650','#44127a'],s:()=>hbSt(30,6,'#ffe9a0',1.4)+hbBurst(180,22,20,'#ffd24a')+hbBurst(520,18,16,'#ff4d6d')+hbBurst(860,24,22,'#6cc4ff')+hbBurst(1100,16,15,'#ffd24a')+hbEm(['🥂','✨','🎆'],8,2,.6)+`<path d="M0 48V38h30v-8h24v14h26v-20h20v20h34v-12h22v12h40V34h26v14z M700 48V36h30v-10h20v18h30V32h26v16z" fill="#080a26" opacity=".9"/>`},
+ sint:{bg:['#b01a30','#44101a'],s:()=>hbSt(18,3,'#ffe9a0',1.2)+hbEm(['🎁','🍊','🍬','⭐','🎅'],14,8,.65)+hbN(18,11,(i,a,b,d)=>hbCirc((a*HBW).toFixed(0),(30+b*14).toFixed(0),3+d*2,'#a8642a'))},
+ jarig:{bg:['#6f2ea8','#2255a8'],s:()=>hbBal(16,4,['#ff4d6d','#ffd24a','#6cc4ff','#6ee79a','#ff9ad5'])+hbConf(40,3,['#ffd24a','#ff4d6d','#6cc4ff','#fff'])+hbEm(['🎂','🎉','🎈'],6,2,.65)},
+ koningsdag:{bg:['#e06e00','#7a2e00'],s:()=>hbVlag(['#fff','#ff9a2e','#ffd24a'])+hbEm(['👑','🧡','🇳🇱'],10,6,.65)},
+ carnaval:{bg:['#b0162e','#0e7438'],s:()=>hbConf(70,5,['#ffd24a','#ff4d6d','#6cc4ff','#4ade80','#fff'])+hbVlag(['#ffd24a','#4ade80','#ff4d6d'])+hbEm(['🎭','🎺','🎊'],8,9,.7)},
+ valentijn:{bg:['#b01a44','#400a28'],s:()=>hbN(26,4,(i,a,b,d)=>hbHart((a*HBW).toFixed(0),(10+b*30).toFixed(0),.5+d*.9,['#ff4d6d','#ff9ab5','#ffd0dc','#ff6b8a'][i%4]))+hbEm(['💕','💌'],6,3,.6)},
+ trouwdag:{bg:['#82265a','#32183e'],s:()=>`<g opacity=".9"><circle cx="560" cy="24" r="14" fill="none" stroke="#ffd24a" stroke-width="4"/><circle cx="582" cy="24" r="14" fill="none" stroke="#f2b84b" stroke-width="4"/></g>`+hbN(20,2,(i,a,b,d)=>hbHart((a*HBW).toFixed(0),(10+b*30).toFixed(0),.4+d*.6,['#ff9ab5','#fff','#ff4d6d'][i%3]))+hbSt(22,8,'#fff',1.2)+hbEm(['🥂','💍','🤍'],6,5,.6)}
+};
+function hbZet(naam){const h=HB[naam]||HB.winter,e=$('hdrbg');if(!e)return;
+ e.innerHTML=h.s();document.body.style.setProperty('--ha',h.bg[0]);document.body.style.setProperty('--hb',h.bg[1])}
 function achtergrond(){
  const [naam,wie]=proef?[proef]:thema(new Date()), [a,b,deeltjes,groet]=THEMA[naam], e=deeltjes.split(' ');
  document.body.style.background=`linear-gradient(160deg,${a},#0b1020 55%,${b}) fixed`;
- document.body.style.setProperty('--ta',a);document.body.style.setProperty('--tb',b);
+ document.body.style.setProperty('--ta',a);document.body.style.setProperty('--tb',b);hbZet(naam);
  $('lucht').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${i*5.6+R(4)}%;animation-duration:${10+R(12)}s;animation-delay:-${R(20)}s;font-size:${14+R(16)}px">${e[i%e.length]}</i>`).join('');
  $('feest').textContent=groet+(wie?', '+wie+'!':'');
 }
