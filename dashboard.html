@@ -250,7 +250,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 #kpop .kpb{display:flex;gap:16px;justify-content:center;margin-top:14px}#kpop .ja{background:#2fd27a;color:#05210f}#kpop .nee{background:#ff6b6b;color:#2a0505}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 21:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 21:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -938,9 +938,18 @@ async function klus(i,j){
 
 // ===== beloning kopen: popup =====
 let kpop=null;
-function kpopSluit(){kpop=null;kpopToon()}
-function koopVraag(i,w){const x=WINKEL[w],t=totaal(i);kpop=t<x[2]?{t:'weinig',i,w,nog:x[2]-t,heeft:t}:{t:'vraag',i,w};kpopToon()}
+function kpopSluit(){kpop=null;kpend=null;kpSave();kpopToon()}
+function koopVraag(i,w){const x=WINKEL[w],t=totaal(i);kpop=t<x[2]?{t:'weinig',i,w,nog:x[2]-t,heeft:t}:{t:'vraag',i,w};if(kpop.t==='vraag'){kpend={i,w,t:Date.now(),n:0};kpSave()}kpopToon()}
 function kpopJa(){if(!kpop)return;const {i,w}=kpop,x=WINKEL[w],c=KIDS[i];kpopSluit();koop(i,w);toast('✅ '+c.naam+': '+x[1]+' goedgekeurd (-'+x[2]+' ★)',6000)}
+
+// ===== herinnering als goedkeuring blijft liggen =====
+const KP_FLOW='c84e9189-f61f-4c61-8e00-5c418320871c',KP_EERST=5*60e3,KP_HERHAAL=15*60e3;
+function kpSave(){try{if(kpend)localStorage.kpend=JSON.stringify(kpend);else localStorage.removeItem('kpend')}catch(e){}}
+let kpend=null;try{kpend=JSON.parse(localStorage.kpend||'null')}catch(e){}
+async function kpRemind(){if(!kpend)return;const nu=Date.now(),wacht=kpend.n?KP_HERHAAL:KP_EERST;if(nu-(kpend.last||kpend.t)<wacht)return;
+ kpend.n=(kpend.n||0)+1;kpend.last=nu;kpSave();try{await api('flow/flow/'+KP_FLOW+'/trigger',{method:'POST',body:'{}'})}catch(e){}}
+setInterval(kpRemind,30000);
+setTimeout(()=>{if(kpend&&!kpop){kpop={t:'vraag',i:kpend.i,w:kpend.w};kpopToon()}},1500);
 function kpopToon(){let e=document.getElementById('kpop');if(!e){e=document.createElement('div');e.id='kpop';document.body.appendChild(e)}
  if(!kpop){e.className='';e.innerHTML='';return}
  const x=WINKEL[kpop.w],c=KIDS[kpop.i];e.className='aan';
