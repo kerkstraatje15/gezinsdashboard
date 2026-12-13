@@ -219,7 +219,7 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .sec .sfout{color:#ff8a8a;font-size:12px}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 16:00</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 16:20</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1188,7 +1188,7 @@ function kamers(){
 function view(){
  if(tab===5)return kids();
  if(tab===0){
-  return `<div class="een"><div class="kol">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}</div><div class="kol">${weer().replace('class="card ','class="card fl wr ')}${scenes()}${regen()}${card('Agenda',agenda())}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card fl vb')}</div></div>`;
+  return `<div class="een"><div class="kol">${afval()}${airco()}${aftel()}${vanavond().replace('class="card ','class="card vsm ')}</div><div class="kol">${weerRegen().replace('class="card ','class="card fl wr ')}${scenes()}${card('Agenda',agenda())}</div><div class="kol">${muziek()}${verbruik().replace('class="card vb','class="card fl vb')}</div></div>`;
  }
  if(tab===1){hsub=1;tab=4}
  if(tab===6)return menuPagina();
@@ -1300,10 +1300,12 @@ function wrUpdate(){const e=document.getElementById('wrb');if(!e)return;window._
 let RG=null;
 async function regenLaad(){try{const r=await fetch(`https://gpsgadget.buienradar.nl/data/raintext?lat=${CFG.lat}&lon=${CFG.lon}`);const t=await r.text();RG=t.trim().split(/\r?\n/).map(l=>{const [v,tm]=l.split('|');return{mm:Math.pow(10,(Number(v)-109)/32),v:Number(v),t:tm}}).filter(x=>x.t);render()}catch(e){}}
 setInterval(regenLaad,300000);setTimeout(regenLaad,3500);
-function regen(){
+function regenIn(){
  let tx='Tik voor regenradar',bars='';
  if(RG&&RG.length){const nat=RG.filter(x=>x.v>=40),eerste=nat[0];tx=!eerste?'<b>Droog</b> komende 2 uur':RG[0].v>=40?`<b>Het regent</b> nu`:`<b>Regen vanaf ${eerste.t}</b>`;bars=`<div class="rb">${RG.slice(0,24).map(x=>`<i style="height:${Math.max(5,Math.min(100,x.v/2.2))}%;opacity:${x.v>=40?1:.3}"></i>`).join('')}</div>`}
- return `<div class="card"><div class="rgn" onclick="rrOpen()"><img alt="" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=200&h=200&t=${Math.floor(Date.now()/300000)}" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 style="margin:0 0 4px">🌧️ Regen</h2><p>${tx}</p>${bars}</div></div></div>`}
+ return `<div class="rgn" onclick="rrOpen()" style="border-top:1px solid #ffffff1c;padding-top:8px"><img alt="" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=200&h=200&t=${Math.floor(Date.now()/300000)}" onerror="this.style.visibility='hidden'"><div style="flex:1"><h2 style="margin:0 0 4px">🌧️ Regen</h2><p>${tx}</p>${bars}</div></div>`}
+const regen=()=>`<div class="card">${regenIn()}</div>`;
+function weerRegen(){const w=weer();return w?w.replace(/<\/div>$/,regenIn()+'</div>'):regen()}
 function rrOpen(){const e=document.getElementById('rrp');e.innerHTML=`<img alt="Regenradar" src="https://api.buienradar.nl/image/1.0/RadarMapNL?w=700&h=700&t=${Date.now()}">`;e.classList.add('aan')}
 
 // ===== security (Eufy) =====
