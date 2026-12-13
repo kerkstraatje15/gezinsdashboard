@@ -133,13 +133,13 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 .kk{margin-top:4px}.kk .kol{overflow-y:auto;scrollbar-width:none}.kk .kol::-webkit-scrollbar{display:none}.kk .kol>*{margin-top:0!important}.een .kk .kol>*{flex:none}
 .kk .kol>.fl{flex:1;min-height:0}.kk .kol>.card{padding:8px 12px}.kk .kh{padding:8px 12px}.kk .av2{width:calc(var(--vh,1vh)*13);max-width:96px;height:calc(var(--vh,1vh)*13);max-height:96px;min-width:64px;min-height:64px}
 .kk .kn{font-size:clamp(24px,calc(var(--vh,1vh)*5),34px)}.kk .pt{font-size:clamp(20px,calc(var(--vh,1vh)*3.6),26px)}.kk .sk h2{font-size:13px}
-.kk .tg{padding:4px 2px}.kk .tg .ti{font-size:clamp(18px,calc(var(--vh,1vh)*3.4),24px)}.kk .vq{font-size:12px;margin-bottom:4px}.kk .vem{font-size:20px}.kk .op{padding:4px 0;font-size:13px}
+.kk .tg{padding:4px 2px}.kk .tg .ti{font-size:clamp(18px,calc(var(--vh,1vh)*3.4),24px)}.kk .vq{font-size:12px;margin-bottom:4px}.kk .vem{font-size:20px}.kk .op{padding:4px 0;font-size:13px}.opts.pic .op{font-size:30px;line-height:1.2}.kk .opts.pic .op{font-size:28px}.lees{font-size:20px}
 .kk .zr{min-height:calc(var(--vh,1vh)*3.6)}.kk .zwem{justify-content:flex-start!important}.tg.klaar:disabled{opacity:1;color:#fff}.kk .kh{gap:10px}.kk .av2{width:calc(var(--vh,1vh)*11);height:calc(var(--vh,1vh)*11)}.kk .tg{min-height:0}.kk .ban{padding:6px 12px}.kk .av3{width:40px;height:40px}.kk .bp{margin-top:0}.kk .leg{margin-bottom:4px}.kk .bt{font-size:17px}.kk .av3{width:52px;height:52px}
 }
 </style></head><body>
 <div id="groet"></div>
 <header><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 09:10</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 09:30</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // ===== PAS DIT AAN AAN JULLIE GEZIN =====
 const CFG={
@@ -435,17 +435,18 @@ function dagVraag(i){
    return num('Getallen',`Welk getal komt na ${n}?`,a,[n,n+2,n-1,n+3],`Welk getal komt na ${n}?`,`Tel: ${Array.from({length:n},(_,z)=>z+1).join(', ')}, en dan...`,`Na ${n} komt ${a}.`)});
   T.push(()=>{const x=1+Math.floor(r()*3),y=1+Math.floor(r()*3),em=pick(['🍎','🍪','🎈']),a=x+y;
    return num('Optellen',`${em.repeat(x)} + ${em.repeat(y)} = ?`,a,[x,y,a+1,a-1,a+2],`${x} plus ${y} is hoeveel?`,'Tel alle plaatjes samen.',`${x} + ${y} = ${a}.`)});
-  T.push(()=>{const f=pick([['🔴','cirkel'],['🟦','vierkant'],['🔺','driehoek'],['⭐','ster']]);
-   return txt('Vormen',`Welke vorm is dit?<div class="vem">${f[0]}</div>`,f[1],['cirkel','vierkant','driehoek','ster'].filter(x=>x!==f[1]),`Welke vorm is dit?`,'Kijk goed naar de hoeken.',`Dit is een ${f[1]}.`)});
-  T.push(()=>{const f=pick([['🍌','geel'],['🍅','rood'],['🌿','groen'],['🫐','blauw'],['🍊','oranje']]);
-   return txt('Kleuren',`Welke kleur heeft dit?<div class="vem">${f[0]}</div>`,f[1],['geel','rood','groen','blauw','oranje'].filter(x=>x!==f[1]),`Welke kleur heeft dit?`,'Kijk naar het plaatje.',`Dit is ${f[1]}.`)});
-  T.push(()=>{const f=pick([['🍎','appel','a'],['⚽','bal','b'],['🐱','kat','k'],['🌙','maan','m'],['☀️','zon','z'],['🐟','vis','v'],['🌳','boom','b'],['🐶','hond','h'],['🌹','roos','r'],['🧦','sok','s']]);
-   const L='abcdefghijklmnoprstvwz'.split('').filter(x=>x!==f[2]);const d=[];while(d.length<3)d.push(L.splice(Math.floor(r()*L.length),1)[0]);
-   return txt('Letters',`Met welke letter begint dit woord?<div class="vem">${f[0]}</div>`,f[2],d,`Met welke letter begint het woord ${f[1]}?`,`Zeg het woord langzaam. Welk geluid hoor je eerst?`,`${f[1]} begint met de ${f[2]}.`)});
-  T.push(()=>{const f=pick([['🐄','koe','boe'],['🐱','kat','miauw'],['🐶','hond','woef'],['🦆','eend','kwak'],['🐑','schaap','mè']]);
-   return txt('Dieren',`Wat zegt de ${f[1]}?<div class="vem">${f[0]}</div>`,f[2],['boe','miauw','woef','kwak','mè'].filter(x=>x!==f[2]),`Wat zegt de ${f[1]}?`,'Denk aan het geluid dat je kent.',`De ${f[1]} zegt ${f[2]}.`)});
-  T.push(()=>{const f=pick([['❄️','winter'],['🌷','lente'],['🏖️','zomer'],['🍂','herfst']]);
-   return txt('Seizoenen',`Bij welk seizoen hoort dit?<div class="vem">${f[0]}</div>`,f[1],['winter','lente','zomer','herfst'].filter(x=>x!==f[1]),`Bij welk seizoen hoort dit plaatje?`,'Denk aan het weer.',`Dit hoort bij de ${f[1]}.`)})}
+  const P=(onderwerp,q,a,d,say,hint,uitleg)=>({...txt(onderwerp,q,a,d,say,hint,uitleg),pic:true});
+  T.push(()=>{const f=pick([['⚪','cirkel'],['🟦','vierkant'],['🔺','driehoek'],['⭐','ster']]);
+   return P('Vormen',`Tik op de ${f[1]}`,f[0],['⚪','🟦','🔺','⭐'].filter(x=>x!==f[0]),`Tik op de ${f[1]}.`,'Kijk goed naar de vormen.',`Dit is de ${f[1]}.`)});
+  T.push(()=>{const f=pick([['🍌','geel','🟡'],['🍅','rood','🔴'],['🌿','groen','🟢'],['🫐','blauw','🔵'],['🍊','oranje','🟠']]);
+   return P('Kleuren',`Welke kleur heeft dit?<div class="vem">${f[0]}</div>`,f[2],['🟡','🔴','🟢','🔵','🟠'].filter(x=>x!==f[2]),`Welke kleur heeft dit plaatje? Tik op de goede kleur.`,'Kijk naar het plaatje.',`Dit is ${f[1]}.`)});
+  T.push(()=>{const f=pick([[['🍎','🍌','🍓'],'🚗'],[['🐶','🐱','🐄'],'🌳'],[['⚽','🧸','🪁'],'🍕'],[['🚗','🚲','🚌'],'🐟'],[['🍎','🍌','🍇'],'⚽']]);
+   const o=[...f[0],f[1]];
+   return P('Wat hoort er niet bij?',`Welke hoort er niet bij?<div class="vem">${f[0].join(' ')} ${f[1]}</div>`,f[1],f[0],`Kijk goed. Drie plaatjes horen bij elkaar. Welke hoort er niet bij?`,'Welke is anders dan de rest?',`Deze hoort er niet bij.`)});
+  T.push(()=>{const f=pick([['🐄','boe'],['🐱','miauw'],['🐶','woef'],['🦆','kwak'],['🐑','mè']]);
+   return P('Dieren',`Welk dier zegt “${f[1]}”?<div class="vem">🔊</div>`,f[0],['🐄','🐱','🐶','🦆','🐑'].filter(x=>x!==f[0]),`Welk dier zegt ${f[1]}? Tik op het goede dier.`,'Denk aan het geluid dat je kent.',`Dit dier zegt ${f[1]}.`)});
+  T.push(()=>{const f=pick([['❄️','🧤',['🩳','🕶️','🩴']],['☀️','🕶️',['🧤','🧣','☃️']],['🌧️','☂️',['🕶️','🩴','🏖️']],['😴','🛏️',['⚽','🚲','🍕']],['🪥','🦷',['👃','🎈','🧦']]]);
+   return P('Wat hoort erbij?',`Wat hoort bij dit plaatje?<div class="vem">${f[0]}</div>`,f[1],f[2],`Wat hoort bij dit plaatje? Tik op het goede plaatje.`,'Denk aan wanneer je het gebruikt.',`Deze hoort erbij.`)})}
  const g=T[(dagnr+i*3)%T.length]();
  return {...g,groep};
 }
@@ -472,7 +473,7 @@ async function spreek(t){
   hy['Dashboard_Spreek']=v;meld('Naar de keuken-speaker gestuurd ✓',4000);
  }catch(e){meld('Spreken op de keuken mislukt: '+e.message+(/40[13]/.test(e.message)?' (de API-sleutel mag geen logic-variabelen schrijven)':''),15000);spreekBrowser(t)}
 }
-function leesVraag(i){const v=dagVraag(i);spreek(KIDS[i].naam+', dit is jouw vraag van de dag. '+v.say+' '+v.o.map(x=>v.fmt(x).replace('€','')+(v.fmt(x)[0]==='€'?' euro':'')).join(', of ').replace(/(\d\d):(\d\d)/g,'$1 uur $2'))}
+function leesVraag(i){const v=dagVraag(i);spreek(KIDS[i].naam+', dit is jouw vraag van de dag. '+v.say+(v.pic?'':' '+v.o.map(x=>v.fmt(x).replace('€','')+(v.fmt(x)[0]==='€'?' euro':'')).join(', of ').replace(/(\d\d):(\d\d)/g,'$1 uur $2')))}
 let vpop=null,vpopT=0;
 function toonPop(p,ms){vpop=p;clearTimeout(vpopT);vpopT=setTimeout(()=>{vpop=null;render()},ms)}
 function vkies(i,ix){
@@ -532,7 +533,7 @@ function kidHuiswerk(i){
 }
 function kidVraag(i){
  const c=KIDS[i],k=ks.k[i],v=dagVraag(i),s=k.vq&&k.vq.dag===dag()?k.vq:{fout:[],goed:false,klaar:false},fout=s.fout||[];
- return `<div class="card sec" style="--k:${c.kleur}"><div class="sk"><h2>❓ Vraag van de dag <em>– ${v.groep} · ${v.onderwerp}</em></h2><button class="lees" onclick="leesVraag(${i})" title="Lees voor">🔊</button></div><div class="vq">${v.q}</div><div class="opts">${v.o.map(x=>`<button class="op ${s.klaar&&x===v.a?'goed':''} ${fout.includes(x)?'fout':''}" ${s.klaar||fout.includes(x)?'disabled':''} onclick="vkies(${i},${v.o.indexOf(x)})">${s.klaar&&x===v.a?'✓ ':''}${v.fmt(x)}</button>`).join('')}</div></div>`;
+ return `<div class="card sec" style="--k:${c.kleur}"><div class="sk"><h2>❓ Vraag van de dag <em>– ${v.groep} · ${v.onderwerp}</em></h2><button class="lees" onclick="leesVraag(${i})" title="Lees voor">🔊</button></div><div class="vq">${v.q}</div><div class="opts ${v.pic?'pic':''}">${v.o.map(x=>`<button class="op ${s.klaar&&x===v.a?'goed':''} ${fout.includes(x)?'fout':''}" ${s.klaar||fout.includes(x)?'disabled':''} onclick="vkies(${i},${v.o.indexOf(x)})">${s.klaar&&x===v.a?'✓ ':''}${v.fmt(x)}</button>`).join('')}</div></div>`;
 }
 function kidTaken(i){
  const c=KIDS[i],k=ks.k[i],L=hy._ok;
