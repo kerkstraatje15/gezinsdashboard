@@ -205,23 +205,23 @@ body.kidsmode #groet,body.kidsmode #feest{display:none}body.kidsmode #clock{font
 #dbp b{font-size:64px;display:block}#dbp span{font-size:26px}#dbp small{display:block;margin-top:10px;opacity:.6}
 @keyframes dbk{to{box-shadow:0 0 110px #ffd54acc}}
 
-.sec{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
-.sec .sbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sec .sbar .card{padding:8px 12px}
-.sec .shub{display:flex;gap:6px;align-items:center;flex:1}.sec .shub b{margin-right:4px}
-.sec button.sb{border:1px solid #ffffff22;background:#ffffff0d;color:inherit;border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.sec button.sb.act{background:#2fd27a33;border-color:#2fd27a;box-shadow:0 0 10px #2fd27a55}.sec button.sb.al{background:#ff4d4d33;border-color:#ff4d4d}
-.sec .scams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-height:0}
-.sec .scam{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:0;overflow:hidden}
-.sec .scam h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:6px}.sec .scam h3 small{opacity:.6;font-weight:400}
-.sec .simg{flex:1;min-height:90px;border-radius:12px;background:#0006 center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;opacity:.95;cursor:pointer;padding:8px}
-.sec .simg.leeg{opacity:.55}
-.sec .sch{display:flex;gap:5px;flex-wrap:wrap}.sec .sch span{font-size:12px;padding:3px 8px;border-radius:99px;background:#ffffff12}.sec .sch .on{background:#ff9f1c;color:#1a1200;font-weight:600}
-.sec .sfout{color:#ff8a8a;font-size:12px}
+.scy{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.scy .sbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scy .sbar .card{padding:8px 12px}
+.scy .shub{display:flex;gap:6px;align-items:center;flex:1}.scy .shub b{margin-right:4px}
+.scy button.sb{border:1px solid #ffffff22;background:#ffffff0d;color:inherit;border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.scy button.sb.act{background:#2fd27a33;border-color:#2fd27a;box-shadow:0 0 10px #2fd27a55}.scy button.sb.al{background:#ff4d4d33;border-color:#ff4d4d}
+.scy .scams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.scy .scam{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:0;overflow:hidden}
+.scy .scam h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:6px}.scy .scam h3 small{opacity:.6;font-weight:400}
+.scy .simg{flex:1;min-height:90px;border-radius:12px;background:#0006 center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;opacity:.95;cursor:pointer;padding:8px}
+.scy .simg.leeg{opacity:.55}
+.scy .sch{display:flex;gap:5px;flex-wrap:wrap}.scy .sch span{font-size:12px;padding:3px 8px;border-radius:99px;background:#ffffff12}.scy .sch .on{background:#ff9f1c;color:#1a1200;font-weight:600}
+.scy .sfout{color:#ff8a8a;font-size:12px}
 .een .agl{padding:6px 14px!important}.een .agl h2{margin:0 0 2px}.een .agl .row{padding:2px 0;font-size:13px}.een .vbc{display:flex;flex-direction:column;justify-content:flex-start!important;padding:8px 12px!important;flex:none!important;min-height:auto!important}.een .vbc>*{flex:none}.een .vbc .gi,.een .vbc .reg{display:none}.een .vbc .tegel{padding:4px 8px}.een .vbc .zelf{margin-top:4px}.een .kol>.card:has(.sc){padding:6px 10px}.een .sc button{padding:3px 2px}.een .sc button span{font-size:18px}.een .thm{margin-bottom:5px!important}.een .thm div{padding:2px 10px}.een .vbc .tegel{padding:6px 8px}.een .kol.kl{gap:6px}.een .kl .vsm .meta{display:none}.een .kl .vsm .et h3{margin:0!important}
 .een.wpg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpg .kol>.card{overflow:hidden}.wpg .rimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.wpg .rimg img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}.wpg .rb2{display:flex;align-items:flex-end;gap:3px;height:70px;margin:6px 0}.wpg .rb2 i{flex:1;background:#4aa8ff;border-radius:3px 3px 0 0;min-height:3px}.wpg .rl{display:flex;justify-content:space-between;font-size:11px;opacity:.6}
 </style></head><body>
 <header><svg id="hdrbg" viewBox="0 0 1200 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="groet"></div><div id="clock" onclick="mbStap()"></div><div id="date"></div><div class="right"><span id="out">–</span><small>buiten</small></div><div class="right"><span id="in">–</span><small>binnen</small></div></header>
-<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:40</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
+<div id="nsd"></div><div id="dbp" onclick="this.classList.remove('aan')"></div><div id="rrp" onclick="this.classList.remove('aan')"></div><div id="wrb"></div><div id="status"></div><div id="ver" onclick="diag()" style="cursor:pointer;position:fixed;left:8px;bottom:3px;z-index:1;font-size:10px;opacity:.45;padding:6px">versie 13-12 17:50</div><div id="feest"></div><div id="lucht" aria-hidden="true"></div><main id="main"></main><nav id="nav"></nav>
 <script>
 // Spotify koppelen: draait alleen op de https-pagina (github.io) met ?spotify=1 of na terugkeer van Spotify.
 (()=>{
@@ -1342,7 +1342,7 @@ function security(){
  const AM=[['home','🏠 Thuis'],['away','🚪 Afwezig'],['schedule','🕒 Schema'],['disarmed','⏸️ Uit']];
  const nOff=cams.filter(d=>!val(d,'onoff')).length;
  const chip=(d,c,t)=>val(d,c)!=null?`<span class="${val(d,c)===true?'on':''}">${t}</span>`:'';
- return `<div class="sec"><div class="sbar"><div class="card shub">${hub?`<b>🛡️ ${esc(hub.name.trim())}</b>${AM.map(([k,t])=>`<button class="sb ${arm===k?'act':''}" onclick="set('${hub.id}','CMD_SET_ARMING','${k}')">${t}</button>`).join('')}${al?'<button class="sb al">🚨 Alarm</button>':''}`:'<b>🛡️ Eufy</b>'}</div>
+ return `<div class="scy"><div class="sbar"><div class="card shub">${hub?`<b>🛡️ ${esc(hub.name.trim())}</b>${AM.map(([k,t])=>`<button class="sb ${arm===k?'act':''}" onclick="set('${hub.id}','CMD_SET_ARMING','${k}')">${t}</button>`).join('')}${al?'<button class="sb al">🚨 Alarm</button>':''}`:'<b>🛡️ Eufy</b>'}</div>
   <button class="sb ${nOff?'':'act'}" onclick="secAlles()">${nOff?'Activeer alle camera’s ('+nOff+' uit)':'✅ Alle camera’s actief'}</button></div>
   <div class="scams">${cams.map(d=>{const s=SIM[d.id],bat=val(d,'measure_battery'),t=val(d,'measure_temperature'),on=val(d,'onoff'),lamp=val(d,'CMD_SET_FLOODLIGHT_MANUAL_SWITCH');
    return `<div class="card scam"><h3><span>${d.class==='doorbell'?'🔔':'📹'} ${esc(d.name)}</span><small>${esc(zones[d.zone]?.name||'')}</small></h3>
